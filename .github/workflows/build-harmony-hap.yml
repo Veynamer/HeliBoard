@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: harmony-${ github.ref }
+  group: harmony-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -60,7 +60,7 @@ jobs:
           echo 'Unsigned debug HAP. Sign before installation or use Droidmony signing.' >> BUILD-INFO.txt
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: HeliBoard-Harmony-debug-${ github.run_number }
+          name: HeliBoard-Harmony-debug-${{ github.run_number }}
           path: |
             harmony/entry/build/**/outputs/**/*.hap
             harmony/SHA256SUMS
@@ -71,7 +71,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Harmony-build-diagnostics-${ github.run_number }
+          name: Harmony-build-diagnostics-${{ github.run_number }}
           path: |
             harmony/build.log
             harmony/.hvigor/report/**
