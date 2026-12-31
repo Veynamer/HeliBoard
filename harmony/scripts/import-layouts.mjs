@@ -18,7 +18,7 @@ export function parseLayout(text, localeText) {
 
 export async function generateLayouts() {
     const layouts = [];
-    for (const [id, label, filename] of [['en', 'English', 'qwerty'], ['ru', 'Русский', 'russian_extended']]) {
+    for (const [id, label, filename] of [['en', 'English', 'qwerty'], ['ru', 'Русский', 'russian']]) {
         const text = await readFile(new URL(`layouts/main/${filename}.txt`, upstream), 'utf8');
         const localeFile = id === 'en' ? 'more_popups_main' : id;
         const locale = await readFile(new URL(`locale_key_texts/${localeFile}.txt`, upstream), 'utf8');

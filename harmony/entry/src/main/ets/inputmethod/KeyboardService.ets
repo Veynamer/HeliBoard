@@ -2,6 +2,8 @@ import { inputMethodEngine, InputMethodExtensionContext } from '@kit.IMEKit';
 import { display } from '@kit.ArkUI';
 import { KeyboardModel, KeyboardCommand } from '../core/KeyboardModel';
 import { SessionQueue } from '../core/SessionQueue';
+import { KeyboardOptions, keyboardHeight } from '../core/KeyboardOptions';
+import { settingsStore } from '../settings/SettingsStore';
 
 class KeyboardService {
     model: KeyboardModel = new KeyboardModel();
@@ -15,6 +17,8 @@ class KeyboardService {
     private queue: SessionQueue = new SessionQueue();
     private panelReady: Promise<void> = Promise.resolve();
     private editorReady: Promise<void> = Promise.resolve();
+    private optionsReady: Promise<void> = Promise.resolve();
+    private sensitive: boolean = true;
 
     private onInputStart = (controller: inputMethodEngine.KeyboardController, client: inputMethodEngine.InputClient): void => {
         this.endSession();
@@ -22,8 +26,8 @@ class KeyboardService {
         this.controller = controller;
         const session = this.session;
         AppStorage.setOrCreate('keyboardError', '');
-        this.editorReady = this.readEditor(client, session);
-        this.panelReady.then(async () => {
+        this.editorReady = this.optionsReady.then(() => this.readEditor(client, session));
+        Promise.all([this.panelReady, this.editorReady]).then(async () => {
             if (this.session === session && this.panel !== undefined) {
                 await this.resize();
                 await this.panel.show();
@@ -44,6 +48,11 @@ class KeyboardService {
         const engine = inputMethodEngine.getInputMethodAbility();
         this.engine = engine;
         const lifecycle = ++this.lifecycle;
+        this.optionsReady = settingsStore.open(context).then(() => {
+            this.model.numberRow = settingsStore.options.numberRow;
+            this.model.language = settingsStore.language;
+            this.notify();
+        }).catch(() => this.reportError());
         engine.on('inputStart', this.onInputStart);
         engine.on('inputStop', this.onInputStop);
         display.on('change', this.onDisplayChange);
@@ -84,9 +93,7 @@ class KeyboardService {
 
     private async resize(): Promise<void> {
         const screen = display.getDefaultDisplaySync();
-        const density = screen.densityPixels;
-        const landscape = screen.width > screen.height;
-        const height = Math.round(Math.min((landscape ? 236 : 310) * density, screen.height * 0.55));
+        const height = keyboardHeight(screen.width, screen.height, screen.densityPixels, settingsStore.options);
         if (this.panel !== undefined) {
             await this.panel.resize(screen.width, height);
         }
@@ -102,6 +109,10 @@ class KeyboardService {
                 editor.inputPattern === inputMethodEngine.PATTERN_PHONE ||
                 editor.inputPattern === inputMethodEngine.PATTERN_PASSWORD_NUMBER;
             this.model.reset(numeric);
+            this.sensitive = editor.inputPattern === inputMethodEngine.PATTERN_PASSWORD ||
+                editor.inputPattern === inputMethodEngine.PATTERN_PASSWORD_NUMBER ||
+                editor.inputPattern === inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK;
+            AppStorage.setOrCreate('sensitiveEditor', this.sensitive);
             this.enterType = editor.enterKeyType;
             switch (editor.enterKeyType) {
                 case inputMethodEngine.ENTER_KEY_TYPE_SEARCH: this.model.enterLabel = 'Поиск'; break;
@@ -119,8 +130,17 @@ class KeyboardService {
     }
 
     press(value: string): void {
+        if (this.sensitive && ['select_all', 'copy', 'cut'].includes(value)) {
+            return;
+        }
+        const before = this.model.viewToken();
         const command = this.model.press(value);
-        this.notify();
+        if (before !== this.model.viewToken()) {
+            this.notify();
+        }
+        if (value === 'language') {
+            settingsStore.saveLanguage(this.model.language).catch(() => this.reportError());
+        }
         if (command.kind === 'none') {
             return;
         }
@@ -134,6 +154,18 @@ class KeyboardService {
                 await this.execute(command, client, controller);
             }
         }, () => this.reportError());
+    }
+
+    lockShift(): void {
+        this.model.shift = 'locked';
+        this.notify();
+    }
+
+    updateOptions(options: KeyboardOptions): void {
+        settingsStore.save(options).catch(() => this.reportError());
+        this.model.numberRow = options.numberRow;
+        this.notify();
+        this.resize().catch(() => this.reportError());
     }
 
     private async execute(command: KeyboardCommand, client: inputMethodEngine.InputClient,
@@ -153,6 +185,22 @@ class KeyboardService {
             }
         } else if (command.kind === 'hide' && controller !== undefined) {
             await controller.hide();
+        } else if (command.kind === 'cursor_left') {
+            await client.moveCursor(inputMethodEngine.Direction.CURSOR_LEFT);
+        } else if (command.kind === 'cursor_right') {
+            await client.moveCursor(inputMethodEngine.Direction.CURSOR_RIGHT);
+        } else if (command.kind === 'cursor_up') {
+            await client.moveCursor(inputMethodEngine.Direction.CURSOR_UP);
+        } else if (command.kind === 'cursor_down') {
+            await client.moveCursor(inputMethodEngine.Direction.CURSOR_DOWN);
+        } else if (command.kind === 'select_all') {
+            await client.sendExtendAction(inputMethodEngine.ExtendAction.SELECT_ALL);
+        } else if (command.kind === 'copy') {
+            await client.sendExtendAction(inputMethodEngine.ExtendAction.COPY);
+        } else if (command.kind === 'cut') {
+            await client.sendExtendAction(inputMethodEngine.ExtendAction.CUT);
+        } else if (command.kind === 'paste') {
+            await client.sendExtendAction(inputMethodEngine.ExtendAction.PASTE);
         }
     }
 
@@ -163,6 +211,9 @@ class KeyboardService {
         this.controller = undefined;
         this.enterType = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED;
         this.model.reset();
+        this.sensitive = true;
+        AppStorage.setOrCreate('sensitiveEditor', true);
+        AppStorage.setOrCreate('keyboardSession', this.session);
         this.notify();
     }
 

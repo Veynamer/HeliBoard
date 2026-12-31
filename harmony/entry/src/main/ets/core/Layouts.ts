@@ -220,15 +220,9 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 {
                     "text": "х",
                     "alternatives": [
+                        "ъ",
                         "[",
                         "{"
-                    ]
-                },
-                {
-                    "text": "ъ",
-                    "alternatives": [
-                        "]",
-                        "}"
                     ]
                 }
             ],
@@ -284,7 +278,9 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 {
                     "text": "э",
                     "alternatives": [
-                        "э́"
+                        "э́",
+                        "]",
+                        "}"
                     ]
                 }
             ],

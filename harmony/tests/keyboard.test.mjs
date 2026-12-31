@@ -81,8 +81,24 @@ test('a new editor resets transient state and retains selected language', () => 
 
 test('editing keys yield commands instead of inserting their names', () => {
     const model = new KeyboardModel();
-    for (const value of ['backspace', 'enter', 'hide']) {
+    for (const value of ['backspace', 'enter', 'hide', 'cursor_left', 'cursor_right', 'cursor_up', 'cursor_down',
+        'select_all', 'copy', 'cut', 'paste']) {
         assert.deepEqual(model.press(value), { kind: value, text: '' });
     }
     assert.deepEqual(model.press(' '), { kind: 'insert', text: ' ' });
+});
+
+test('ordinary typing keeps the visual token stable, but Shift and number row change it', () => {
+    const model = new KeyboardModel();
+    const token = model.viewToken();
+    model.press('а');
+    model.press('б');
+    assert.equal(model.viewToken(), token);
+    model.press('shift');
+    assert.notEqual(model.viewToken(), token);
+    model.reset();
+    model.numberRow = true;
+    assert.equal(model.rows().length, 5);
+    assert.equal(model.rows()[0].map(key => key.value).join(''), '1234567890');
+    assert.equal(model.rows()[1].length, 11);
 });

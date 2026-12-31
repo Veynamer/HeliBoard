@@ -6,6 +6,8 @@ export interface KeyboardKey {
     label: string;
     alternatives: string[];
     weight: number;
+    icon: string;
+    hint: string;
 }
 
 export interface KeyboardCommand {
@@ -18,6 +20,11 @@ export class KeyboardModel {
     layer: string = 'letters';
     shift: string = 'off';
     enterLabel: string = '↵';
+    numberRow: boolean = false;
+
+    viewToken(): string {
+        return this.language + ':' + this.layer + ':' + this.shift + ':' + this.enterLabel + ':' + this.numberRow;
+    }
 
     reset(numeric: boolean = false): void {
         this.layer = numeric ? 'numbers' : 'letters';
@@ -29,8 +36,9 @@ export class KeyboardModel {
         return LANGUAGE_LAYOUTS.find((layout: LanguageLayout) => layout.id === this.language) ?? LANGUAGE_LAYOUTS[0];
     }
 
-    key(value: string, label: string = value, weight: number = 1): KeyboardKey {
-        return { value: value, label: label, alternatives: [], weight: weight };
+    key(value: string, label: string = value, weight: number = 1, icon: string = ''): KeyboardKey {
+        return { value: value, label: label, alternatives: value === '.' ? [',', '!', '?', ':', ';'] : [],
+            weight: weight, icon: icon, hint: '' };
     }
 
     letterKey(key: LayoutKey): KeyboardKey {
@@ -40,7 +48,9 @@ export class KeyboardModel {
             value: text,
             label: text,
             alternatives: key.alternatives.map((alternative: string) => uppercase ? alternative.toUpperCase() : alternative),
-            weight: 1
+            weight: 1,
+            icon: '',
+            hint: ''
         };
     }
 
@@ -48,7 +58,14 @@ export class KeyboardModel {
         let rows: KeyboardKey[][] = [];
         if (this.layer === 'letters') {
             rows = this.layout().rows.map((row: LayoutKey[]) => row.map((key: LayoutKey) => this.letterKey(key)));
-            rows[2].unshift(this.key('shift', this.shift === 'locked' ? '⇪' : '⇧', 1.3));
+            rows[0].forEach((key: KeyboardKey, index: number) => {
+                if (!this.numberRow && index < 10) {
+                    key.hint = String((index + 1) % 10);
+                    key.alternatives.push(key.hint);
+                }
+            });
+            rows[2].unshift(this.key('shift', this.shift === 'locked' ? 'Caps Lock' : 'Shift', 1.35,
+                this.shift === 'locked' ? 'caps' : 'shift'));
         } else {
             let characters: string[][];
             if (this.layer === 'numbers') {
@@ -66,14 +83,16 @@ export class KeyboardModel {
                 rows[2].unshift(this.key('more', this.layer === 'more' ? '?123' : '=\<', 1.3));
             }
         }
-        rows[2].push(this.key('backspace', '⌫', 1.3));
+        rows[2].push(this.key('backspace', 'Удалить', 1.35, 'backspace'));
+        if (this.layer === 'letters' && this.numberRow) {
+            rows.unshift(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((value: string) => this.key(value)));
+        }
         rows.push([
-            this.key('symbols', this.layer === 'letters' ? '?123' : 'ABC', 1.5),
-            this.key('language', this.language.toUpperCase(), 1.2),
-            this.key(',', ','),
-            this.key(' ', this.layout().label, 4),
+            this.key('symbols', this.layer === 'letters' ? '?123' : 'АБВ', 1.45),
+            this.key('language', 'Сменить язык', 1, 'globe'),
+            this.key(' ', this.layout().label, 4.4),
             this.key('.', '.'),
-            this.key('enter', this.enterLabel, 1.5)
+            this.key('enter', this.enterLabel, 1.45, this.enterLabel === '↵' ? 'enter' : '')
         ]);
         return rows;
     }
@@ -88,7 +107,8 @@ export class KeyboardModel {
             this.layer = this.layer === 'letters' ? 'symbols' : 'letters';
         } else if (value === 'more') {
             this.layer = this.layer === 'more' ? 'symbols' : 'more';
-        } else if (value === 'backspace' || value === 'enter' || value === 'hide') {
+        } else if (['backspace', 'enter', 'hide', 'cursor_left', 'cursor_right', 'cursor_up', 'cursor_down',
+            'select_all', 'copy', 'cut', 'paste'].includes(value)) {
             return { kind: value, text: '' };
         } else {
             if (this.shift === 'once' && value.toUpperCase() !== value.toLowerCase()) {
