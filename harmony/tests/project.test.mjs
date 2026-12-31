@@ -4,6 +4,13 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('project and Hvigor declare the same project model version', async () => {
+    const project = await readJson('oh-package.json5');
+    const hvigor = await readJson('hvigor/hvigor-config.json5');
+    assert.equal(typeof project.modelVersion, 'string');
+    assert.equal(project.modelVersion, hvigor.modelVersion);
+});
+
 test('the HAP registers a public input method, subtype and keyboard page without network permission', async () => {
     const { module } = await readJson('entry/src/main/module.json5');
     const extension = module.extensionAbilities.find(ability => ability.type === 'inputMethod');

@@ -37,7 +37,7 @@ struct Keyboard {
     @Builder
     keyButton(key: KeyboardKey) {
         Text(key.label)
-            .fontSize(key.value.length > 1 ? 13 : 21)
+            .fontSize(key.label.length > 1 ? 13 : 21)
             .fontColor(key.value === 'enter' ? '#182329' : '#eef4f1')
             .textAlign(TextAlign.Center)
             .maxLines(1)
