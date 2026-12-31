@@ -5,7 +5,7 @@ import { KeyboardOptions } from '../core/KeyboardOptions';
 import { settingsStore } from '../settings/SettingsStore';
 import { SettingsPanel } from '../components/SettingsPanel';
 
-@Entry
+@Entry({ useSharedStorage: true })
 @Component
 struct Index {
     @State options: KeyboardOptions = new KeyboardOptions();
