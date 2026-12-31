@@ -1,3 +1,9 @@
+export interface VariantCell {
+    index: number;
+    left: number;
+    top: number;
+}
+
 export interface VariantPanel {
     left: number;
     top: number;
@@ -5,18 +11,43 @@ export interface VariantPanel {
     height: number;
     columns: number;
     cellWidth: number;
+    cellHeight: number;
+    cells: VariantCell[];
 }
 
 export function variantPanel(count: number, keyLeft: number, keyWidth: number, panelWidth: number,
     keyTop: number = 10000, panelHeight: number = 20000): VariantPanel {
     const available = Math.max(40, panelWidth - 8);
-    const columns = Math.max(1, Math.min(count, 8, Math.floor((available - 8) / 32)));
+    const limit = Math.max(1, Math.min(count, 8, Math.floor((available - 8) / 32)));
+    const rows = Math.max(1, Math.ceil(count / limit));
+    let columns = limit;
+    while (columns > 1 && count % columns !== 0 && columns - count % columns >= rows) {
+        columns--;
+    }
     const cellWidth = Math.min(32, available - 8);
     const width = columns * cellWidth + 8;
-    const height = Math.max(1, Math.ceil(count / columns)) * 40 + 8;
+    const rowCount = Math.max(1, Math.ceil(count / columns));
+    const cellHeight = Math.min(40, Math.max(1, (panelHeight - 16) / rowCount));
+    const height = rowCount * cellHeight + 8;
     const left = Math.max(4 - keyLeft, Math.min(keyWidth / 2 - width / 2, panelWidth - 4 - keyLeft - width));
     const top = Math.max(4, Math.min(keyTop - height - 6, panelHeight - height - 4)) - keyTop;
-    return { left: left, top: top, width: width, height: height, columns: columns, cellWidth: cellWidth };
+    const anchor = Math.max(0, Math.min(columns - 1, Math.round((keyWidth / 2 - left - 4) / cellWidth - 0.5)));
+    const order: number[] = [anchor];
+    for (let offset = 1; order.length < columns; offset++) {
+        if (anchor + offset < columns) {
+            order.push(anchor + offset);
+        }
+        if (anchor - offset >= 0) {
+            order.push(anchor - offset);
+        }
+    }
+    const cells: VariantCell[] = [];
+    for (let index = 0; index < count; index++) {
+        cells.push({ index: index, left: 4 + order[index % columns] * cellWidth,
+            top: height - 4 - cellHeight - Math.floor(index / columns) * cellHeight });
+    }
+    return { left: left, top: top, width: width, height: height, columns: columns,
+        cellWidth: cellWidth, cellHeight: cellHeight, cells: cells };
 }
 
 export function variantIndex(x: number, y: number, keyHeight: number, count: number, panel: VariantPanel): number {
@@ -24,7 +55,16 @@ export function variantIndex(x: number, y: number, keyHeight: number, count: num
         y < Math.min(-24, panel.top - 24) || y > Math.max(keyHeight + 24, panel.top + panel.height + 24) || count === 0) {
         return -1;
     }
-    const column = Math.max(0, Math.min(panel.columns - 1, Math.floor((x - panel.left - 4) / panel.cellWidth)));
-    const row = Math.max(0, Math.min(Math.ceil(count / panel.columns) - 1, Math.floor((y - panel.top - 4) / 40)));
-    return Math.min(count - 1, row * panel.columns + column);
+    let nearest = -1;
+    let distance = Number.POSITIVE_INFINITY;
+    panel.cells.forEach((cell: VariantCell) => {
+        const horizontal = Math.max(panel.left + cell.left - x, 0, x - panel.left - cell.left - panel.cellWidth);
+        const vertical = Math.max(panel.top + cell.top - y, 0, y - panel.top - cell.top - panel.cellHeight);
+        const candidate = horizontal * horizontal + vertical * vertical;
+        if (candidate < distance) {
+            nearest = cell.index;
+            distance = candidate;
+        }
+    });
+    return distance <= 24 * 24 || y >= panel.top + panel.height && y <= keyHeight + 24 ? nearest : -1;
 }

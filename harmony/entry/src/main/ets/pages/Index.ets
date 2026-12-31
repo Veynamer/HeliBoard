@@ -114,7 +114,7 @@ struct Index {
                             ListItemGroup({ header: this.sectionTitle('О приложении'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Column({ space: 10 }) {
-                                        Text('HeliBoard Harmony 0.3.5').fontSize(16)
+                                        Text('HeliBoard Harmony 0.3.6').fontSize(16)
                                             .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
                                         Text('Русский · English · GPL v3').fontSize(14)
                                             .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')

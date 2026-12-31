@@ -1,8 +1,7 @@
-import { KeyboardKey } from '../core/KeyboardModel';
 import { KeyboardOptions } from '../core/KeyboardOptions';
 import { keyboardService } from '../inputmethod/KeyboardService';
 import { settingsStore } from '../settings/SettingsStore';
-import { KeyCap } from '../components/KeyCap';
+import { KeyboardSurface } from '../components/KeyboardSurface';
 import { KeyIcon } from '../components/KeyIcon';
 import { EmojiPanel } from '../components/EmojiPanel';
 
@@ -13,31 +12,24 @@ struct Keyboard {
     @StorageLink('keyboardSession') @Watch('resetPanel') session: number = 0;
     @StorageLink('keyboardError') error: string = '';
     @StorageLink('sensitiveEditor') sensitive: boolean = true;
-    @State rows: KeyboardKey[][] = [];
     @State alternatives: string[] = [];
     @State options: KeyboardOptions = new KeyboardOptions();
     @State mode: string = 'keys';
-    @State activeKeyId: string = '';
     @State layoutToken: string = '';
     @State language: string = 'ru';
     @State layer: string = 'letters';
     @State shiftActive: boolean = false;
-    @State panelWidth: number = 360;
-    @State panelTop: number = 0;
-    @State panelHeight: number = 280;
 
     aboutToAppear(): void {
         this.refresh();
     }
 
     private resetPanel(): void {
-        this.activeKeyId = '';
         this.mode = 'keys';
         this.alternatives = [];
     }
 
     private refresh(): void {
-        this.rows = keyboardService.model.rows();
         this.options = settingsStore.options.copy();
         this.layoutToken = keyboardService.model.viewToken();
         this.language = keyboardService.model.language;
@@ -51,18 +43,8 @@ struct Keyboard {
     }
 
     private showMode(mode: string): void {
-        this.activeKeyId = '';
         this.mode = this.mode === mode ? 'keys' : mode;
         this.alternatives = [];
-    }
-
-    private updatePressedKey(rowIndex: number, keyIndex: number, pressed: boolean): void {
-        const keyId = rowIndex + ':' + keyIndex;
-        if (pressed) {
-            this.activeKeyId = keyId;
-        } else if (this.activeKeyId === keyId) {
-            this.activeKeyId = '';
-        }
     }
 
     @Builder
@@ -156,42 +138,16 @@ struct Keyboard {
                         .fontSize(12).fontColor($r('app.color.keyboard_secondary')).textAlign(TextAlign.Center).layoutWeight(1)
                 }.layoutWeight(1)
             } else {
-                ForEach(this.rows, (row: KeyboardKey[], rowIndex: number) => {
-                    Row({ space: 5 }) {
-                        if (this.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
-                            this.layer === 'letters') {
-                            Blank().layoutWeight(0.45)
-                        }
-                        ForEach(row, (key: KeyboardKey, keyIndex: number) => {
-                            KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
-                                shiftActive: this.shiftActive, firstRow: rowIndex === 0, panelWidth: this.panelWidth,
-                                panelTop: this.panelTop, panelHeight: this.panelHeight,
-                                previewEdge: keyIndex === 0 ? 'start' : keyIndex === row.length - 1 ? 'end' : '',
-                                onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed),
-                                onKey: (value: string) => this.press(value),
-                                onHold: (held: KeyboardKey) => {
-                                    if (held.value === 'shift') {
-                                        keyboardService.lockShift();
-                                    }
-                                } })
-                                .layoutWeight(key.weight).height('100%')
-                                .zIndex(this.activeKeyId === rowIndex + ':' + keyIndex ? 1 : 0)
-                        }, (_key: KeyboardKey, keyIndex: number) => String(keyIndex))
-                        if (this.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
-                            this.layer === 'letters') {
-                            Blank().layoutWeight(0.45)
-                        }
-                    }.width('100%').layoutWeight(1).clip(false)
-                        .zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)
-                }, (_row: KeyboardKey[], index: number) => this.session + ':' + this.layoutToken + ':' + index)
+                KeyboardSurface({ options: this.options, sensitive: this.sensitive,
+                    readRows: () => keyboardService.model.rows(),
+                    shiftActive: this.shiftActive, layoutToken: this.layoutToken,
+                    inputContext: this.session + ':' + this.language + ':' + this.layer + ':' + this.options.numberRow,
+                    staggerRow: this.language === 'en' && this.layer === 'letters' ? (this.options.numberRow ? 2 : 1) : -1,
+                    onKey: (value: string) => this.press(value),
+                    onHoldShift: () => keyboardService.lockShift() }).layoutWeight(1).zIndex(1)
             }
         }
         .padding({ top: 6, left: 4, right: 4, bottom: 4 })
         .width('100%').height('100%').backgroundColor($r('app.color.keyboard_background'))
-        .onAreaChange((_old: Area, area: Area) => {
-            this.panelWidth = Number(area.width);
-            this.panelTop = Number(area.globalPosition.y);
-            this.panelHeight = Number(area.height);
-        })
     }
 }

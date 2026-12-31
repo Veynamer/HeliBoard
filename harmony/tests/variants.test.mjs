@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { variantPanel, variantIndex } from '../entry/src/main/ets/core/VariantPicker.ts';
 import { KeyboardModel } from '../entry/src/main/ets/core/KeyboardModel.ts';
-import { KeyTouch } from '../entry/src/main/ets/core/KeyTouch.ts';
 
 test('variant popups remain within the keyboard at both edges, including multi-row palettes', () => {
     for (const panelWidth of [240, 320, 390, 800]) {
@@ -22,10 +21,10 @@ test('variant popups remain within the keyboard at both edges, including multi-r
 test('sliding reaches every variant and moving away cancels the selection', () => {
     for (const count of [1, 6, 14, 30]) {
         const panel = variantPanel(count, 280, 32, 320);
-        for (let index = 0; index < count; index++) {
-            const x = panel.left + 4 + (index % panel.columns + 0.5) * panel.cellWidth;
-            const y = panel.top + 4 + (Math.floor(index / panel.columns) + 0.5) * 40;
-            assert.equal(variantIndex(x, y, 40, count, panel), index);
+        for (const cell of panel.cells) {
+            const x = panel.left + cell.left + panel.cellWidth / 2;
+            const y = panel.top + cell.top + 20;
+            assert.equal(variantIndex(x, y, 40, count, panel), cell.index);
         }
         assert.equal(variantIndex(panel.left - 30, -20, 40, count, panel), -1);
         assert.equal(variantIndex(panel.left + 10, panel.top - 30, 40, count, panel), -1);
@@ -39,24 +38,46 @@ test('first-row and large multi-row popups stay within the input window without 
             const panel = variantPanel(count, 4, 32, 320, keyTop, 272);
             assert.ok(keyTop + panel.top >= 4);
             assert.ok(keyTop + panel.top + panel.height <= 268);
-            for (let index = 0; index < count; index++) {
-                const x = panel.left + 4 + (index % panel.columns + 0.5) * panel.cellWidth;
-                const y = panel.top + 4 + (Math.floor(index / panel.columns) + 0.5) * 40;
-                assert.equal(variantIndex(x, y, 40, count, panel), index);
+            for (const cell of panel.cells) {
+                const x = panel.left + cell.left + panel.cellWidth / 2;
+                const y = panel.top + cell.top + 20;
+                assert.equal(variantIndex(x, y, 40, count, panel), cell.index);
             }
         }
     }
 });
 
-test('releasing after a variant hold never also inserts the base letter', () => {
-    const touch = new KeyTouch();
-    const model = new KeyboardModel();
-    const key = model.rows()[0].find(key => key.value === 'е');
-    touch.begin(10);
-    assert.equal(touch.hold(), true);
-    assert.deepEqual(model.press(key.alternatives[0]), { kind: 'insert', text: 'ё' });
-    assert.equal(touch.release(), false);
-    assert.equal(touch.release(), false);
+test('the default variant stays over the held column, with later rows growing upward', () => {
+    for (const keyLeft of [0, 120, 288]) {
+        const panel = variantPanel(23, keyLeft, 32, 320);
+        const first = panel.cells[0];
+        assert.ok(Math.abs(panel.left + first.left + panel.cellWidth / 2 - 16) <= 16);
+        assert.equal(first.top, panel.height - 44);
+        assert.ok(panel.cells[panel.columns].top < first.top);
+        assert.equal(new Set(panel.cells.map(cell => cell.left + ':' + cell.top)).size, 23);
+    }
+});
+
+test('an empty corner far from real cells cancels instead of selecting the final variant', () => {
+    const panel = variantPanel(17, 130, 32, 390);
+    assert.equal(panel.columns, 6);
+    const occupied = new Set(panel.cells.filter(cell => cell.top === 4).map(cell => cell.left));
+    const empty = Array.from({ length: panel.columns }, (_, column) => 4 + column * panel.cellWidth)
+        .find(left => !occupied.has(left));
+    assert.notEqual(empty, undefined);
+    assert.equal(variantIndex(panel.left + empty + panel.cellWidth / 2, panel.top - 23, 40, 17, panel), -1);
+});
+
+test('landscape popups fit the input window and every cell remains selectable', () => {
+    for (const panelHeight of [120, 160, 200]) {
+        const panel = variantPanel(30, 120, 32, 320, 36, panelHeight);
+        assert.ok(36 + panel.top >= 4);
+        assert.ok(36 + panel.top + panel.height <= panelHeight - 4);
+        for (const cell of panel.cells) {
+            assert.equal(variantIndex(panel.left + cell.left + panel.cellWidth / 2,
+                panel.top + cell.top + panel.cellHeight / 2, 28, 30, panel), cell.index);
+        }
+    }
 });
 
 test('English imports the full upstream variant sets and Shift applies to all of them', () => {

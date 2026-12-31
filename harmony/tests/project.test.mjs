@@ -35,7 +35,7 @@ test('keyboard tools stay in the top row without duplicating the native bottom p
     }
     const source = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
     const toolsPosition = source.indexOf("KeyIcon({ name: 'more'");
-    const rowsPosition = source.indexOf('ForEach(this.rows');
+    const rowsPosition = source.indexOf('KeyboardSurface({');
     assert.ok(toolsPosition >= 0 && toolsPosition < rowsPosition);
     assert.ok(source.indexOf('this.toolbarButton(this.mode') < rowsPosition);
     assert.ok(!source.includes("this.toolbarButton('globe'"));
@@ -87,21 +87,27 @@ test('keyboard themes stay separate from native Harmony settings', async () => {
     assert.ok(!settings.includes('app.color.keyboard_'));
 });
 
-test('only a visible key preview creates a blur layer, with centered text', async () => {
+test('keys have no blur layers and the shared surface creates only visible previews and popups', async () => {
     const key = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
+    const surface = await readFile(new URL('../entry/src/main/ets/components/KeyboardSurface.ets', import.meta.url), 'utf8');
     const page = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
-    const preview = key.slice(key.indexOf('if (this.preview)'));
+    const preview = surface.slice(surface.indexOf('if (this.previewText.length > 0)'));
     assert.ok(preview.includes('TextAlign.Center'));
     assert.ok(preview.includes('backgroundBlurStyle(BlurStyle.COMPONENT_THIN)'));
-    assert.equal(key.split('backgroundBlurStyle(').length - 1, 2);
+    assert.equal(key.split('backgroundBlurStyle(').length - 1, 0);
+    assert.equal(surface.split('backgroundBlurStyle(').length - 1, 2);
     assert.equal(page.split('backgroundBlurStyle(').length - 1, 1);
-    assert.ok(key.includes("this.previewEdge === 'start' ? 0"));
-    assert.ok(key.includes("this.previewEdge === 'end' ? -52 : -26"));
+    assert.ok(surface.includes('Math.min(this.surfaceWidth - 52, frame.left + frame.width / 2 - 26)'));
+    assert.ok(!key.includes('.scale('));
 });
 
-test('layout changes rebuild cached ForEach rows and UI labels use reactive state', async () => {
+test('layout changes rebuild key visuals without recreating the touch surface on Shift', async () => {
     const source = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
-    assert.ok(source.includes("this.session + ':' + this.layoutToken + ':' + index"));
+    const surface = await readFile(new URL('../entry/src/main/ets/components/KeyboardSurface.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes('readRows: () => keyboardService.model.rows()'));
+    assert.ok(source.includes("inputContext: this.session + ':' + this.language + ':' + this.layer"));
+    assert.ok(surface.includes("frame.id + ':' + frame.key.value"));
+    assert.ok(surface.includes("@Prop @Watch('updateLayout') layoutToken"));
     assert.ok(source.includes('this.layoutToken = keyboardService.model.viewToken()'));
     assert.ok(source.includes("@State language: string = 'ru'"));
     assert.ok(source.includes('this.language = keyboardService.model.language'));
@@ -122,12 +128,13 @@ test('settings launch the standalone ability, never an embedded keyboard panel',
 });
 
 test('long-press letters use a local sliding popup and release commits the selected variant', async () => {
-    const source = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
-    assert.ok(source.includes('this.selectedAlternative = variantIndex(point.x, point.y'));
-    assert.ok(source.includes('this.keyData.alternatives[this.selectedAlternative]'));
-    assert.ok(source.includes('this.onKey(alternative)'));
-    assert.ok(source.includes('.position({ x: this.variantGeometry.left, y: this.variantGeometry.top })'));
-    assert.ok(source.includes('this.variantRows = []'));
+    const surface = await readFile(new URL('../entry/src/main/ets/components/KeyboardSurface.ets', import.meta.url), 'utf8');
+    const controller = await readFile(new URL('../entry/src/main/ets/core/PointerController.ts', import.meta.url), 'utf8');
+    assert.ok(surface.includes('ForEach(this.popupGeometry.cells'));
+    assert.ok(surface.includes('.position({ x: this.popupLeft, y: this.popupTop })'));
+    assert.ok(surface.includes('this.popupValues = []'));
+    assert.ok(controller.includes('pointer.selected = variantIndex('));
+    assert.ok(controller.includes('this.onKey(frame.key.alternatives[pointer.selected])'));
 });
 
 test('emoji category buttons give their text the full button area without shrinking', async () => {
@@ -137,16 +144,19 @@ test('emoji category buttons give their text the full button area without shrink
     assert.ok(!source.includes('Button(category.icon'));
 });
 
-test('pressed keys and their rows are layered above neighboring keys instead of using fixed row order', async () => {
-    const page = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+test('one touch surface owns all pointer IDs and timers, independent of visual key lifetimes', async () => {
+    const surface = await readFile(new URL('../entry/src/main/ets/components/KeyboardSurface.ets', import.meta.url), 'utf8');
     const key = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
-    assert.ok(page.includes('onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed)'));
-    assert.ok(page.includes(".zIndex(this.activeKeyId === rowIndex + ':' + keyIndex ? 1 : 0)"));
-    assert.ok(page.includes(".zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)"));
-    assert.ok(!page.includes('zIndex(10 - rowIndex)'));
-    assert.ok(!page.includes('zIndex(30 - keyIndex)'));
-    assert.equal(key.split('this.setPressed(false)').length - 1, 2);
-    assert.ok(key.includes('this.setPressed(true)'));
+    assert.ok(surface.includes('event.changedTouches.forEach((point: TouchObject)'));
+    assert.ok(surface.includes('this.controller.down(point.id, point.x, point.y'));
+    assert.ok(surface.includes('this.controller.up(point.id, point.x, point.y'));
+    assert.ok(surface.includes('this.controller.nextDeadline()'));
+    assert.ok(surface.includes('this.controller.cancel()'));
+    assert.ok(surface.includes('pressed: this.pressedIds.includes(frame.id)'));
+    assert.ok(surface.includes('.zIndex(2).hitTestBehavior(HitTestMode.None)'));
+    assert.ok(!key.includes('.onTouch('));
+    assert.ok(!key.includes('setTimeout('));
+    assert.ok(!key.includes('setInterval('));
 });
 
 test('custom components do not redeclare the ArkUI members that broke compilation', async () => {
