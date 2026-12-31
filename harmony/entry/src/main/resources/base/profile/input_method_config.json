@@ -1,0 +1,9 @@
+{
+    "subtypes": [{
+        "id": "heliboard_ru_en",
+        "label": "$string:keyboard_label",
+        "icon": "$media:app_icon",
+        "locale": "ru-RU",
+        "mode": "lower"
+    }]
+}

@@ -1,0 +1,8 @@
+{
+    "name": "heliboard-harmony",
+    "version": "0.1.0",
+    "description": "Native HarmonyOS input method port of HeliBoard",
+    "license": "GPL-3.0-only",
+    "dependencies": {},
+    "devDependencies": {}
+}

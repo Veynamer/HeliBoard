@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
+
+test('the HAP registers a public input method, subtype and keyboard page without network permission', async () => {
+    const { module } = await readJson('entry/src/main/module.json5');
+    const extension = module.extensionAbilities.find(ability => ability.type === 'inputMethod');
+    assert.equal(extension.exported, true);
+    assert.equal(extension.metadata[0].resource, '$profile:input_method_config');
+    assert.equal(module.requestPermissions, undefined);
+    const { src } = await readJson('entry/src/main/resources/base/profile/main_pages.json');
+    assert.ok(src.includes('pages/Keyboard'));
+    const { subtypes } = await readJson('entry/src/main/resources/base/profile/input_method_config.json');
+    assert.equal(subtypes.length, 1);
+    assert.equal(subtypes[0].id, 'heliboard_ru_en');
+});
+
+test('the build targets HarmonyOS and needs no signing secrets to produce an unsigned HAP', async () => {
+    const { app } = await readJson('build-profile.json5');
+    assert.equal(app.products[0].runtimeOS, 'HarmonyOS');
+    assert.equal(app.products[0].signingConfig, undefined);
+    assert.deepEqual(app.signingConfigs, []);
+});

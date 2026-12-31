@@ -1,0 +1,6 @@
+{
+    "string": [
+        { "name": "module_desc", "value": "Offline Russian and English keyboard. Experimental HeliBoard HarmonyOS port." },
+        { "name": "keyboard_label", "value": "HeliBoard · RU / EN" }
+    ]
+}

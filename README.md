@@ -1,4 +1,9 @@
 # HeliBoard
+
+**HarmonyOS fork:** the experimental native RU/EN input method, HAP build instructions,
+limitations and device test checklist are in [harmony/README.md](harmony/README.md).
+The Android application below remains the upstream project.
+
 HeliBoard is a privacy-conscious and customizable open-source keyboard, based on AOSP / OpenBoard.
 Does not use internet permission, and thus is 100% offline.
 

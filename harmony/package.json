@@ -1,0 +1,10 @@
+{
+    "name": "heliboard-harmony-checks",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --import ./scripts/register-types.mjs --test tests/*.test.mjs",
+        "check": "node scripts/import-layouts.mjs --check && npm test"
+    },
+    "engines": { "node": ">=24" }
+}
