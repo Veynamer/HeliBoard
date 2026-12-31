@@ -76,7 +76,7 @@ export class KeyboardModel {
                     [String.fromCharCode(92), '©', '®', '™', '✓', '[', ']', '<', '>']];
             } else {
                 characters = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-                    ['@', '#', '$', '%', '&', '*', '-', '+', '(', ')'], ['!', '"', "'", ':', ';', '/', '?']];
+                    ['@', '#', '$', '%', '&', '*', '-', '+', '(', ')'], ['.', ',', '!', '"', "'", ':', ';', '/', '?']];
             }
             rows = characters.map((row: string[]) => row.map((value: string) => this.key(value)));
             if (this.layer !== 'numbers') {
@@ -88,11 +88,9 @@ export class KeyboardModel {
             rows.unshift(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((value: string) => this.key(value)));
         }
         rows.push([
-            this.key('symbols', this.layer === 'letters' ? '123' : this.language === 'ru' ? 'АБВ' : 'ABC', 1.45),
-            this.key('language', 'Сменить язык', 1, 'globe'),
-            this.key(' ', this.layout().label, 4.4),
-            this.key('.', '.'),
-            this.key('enter', this.enterLabel, 1.45, this.enterLabel === '↵' ? 'enter' : '')
+            this.key('symbols', this.layer === 'letters' ? '123' : this.language === 'ru' ? 'АБВ' : 'ABC', 1.8),
+            this.key(' ', this.language === 'ru' ? 'Пробел' : 'Space', 6.2),
+            this.key('enter', this.enterLabel, 2, this.enterLabel === '↵' ? 'enter' : '')
         ]);
         return rows;
     }

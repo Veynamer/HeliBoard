@@ -4,6 +4,25 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('reference layout has a neutral Return and moves working tools below the keys', async () => {
+    for (const theme of ['base', 'dark']) {
+        const { color } = await readJson('entry/src/main/resources/' + theme + '/element/ios_keyboard_colors.json');
+        const colors = new Map(color.map(entry => [entry.name, entry.value]));
+        assert.equal(colors.get('keyboard_action'), colors.get('keyboard_control'));
+        assert.equal(colors.get('keyboard_on_action'), colors.get('keyboard_text'));
+    }
+    const source = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+    const toolsPosition = source.indexOf("this.toolbarButton('globe'");
+    const rowsPosition = source.indexOf('ForEach(this.rows');
+    assert.ok(rowsPosition >= 0 && toolsPosition > rowsPosition);
+    assert.ok(source.includes("() => this.press('language')"));
+    assert.ok(source.includes('.bindMenu(['));
+    assert.ok(source.includes("this.showMode('settings')"));
+    assert.ok(source.includes("this.showMode('edit')"));
+    assert.ok(source.includes("this.press('hide')"));
+    assert.ok(!source.includes(".backgroundColor($r('app.color.keyboard_toolbar'))"));
+});
+
 test('native card list items opt out of the default fixed height to fit their content', async () => {
     for (const path of ['components/SettingsPanel.ets', 'pages/Index.ets']) {
         const source = await readFile(new URL('../entry/src/main/ets/' + path, import.meta.url), 'utf8');

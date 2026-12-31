@@ -67,7 +67,8 @@ struct Index {
                             ListItemGroup({ header: this.sectionTitle('Жесты'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Text('Удерживайте букву для вариантов. Дважды нажмите Shift для Caps Lock. ' +
-                                        'Проведите по пробелу для перемещения курсора. Emoji и редактирование доступны над клавишами.')
+                                        'Проведите по пробелу для перемещения курсора. Emoji и язык — снизу, ' +
+                                        'редактирование и знаки препинания — в меню ⋯.')
                                         .fontSize(14).fontColor($r('sys.color.ohos_id_color_text_primary'))
                                         .padding(16).width('100%')
                                 }.height(undefined)
@@ -90,7 +91,7 @@ struct Index {
                             ListItemGroup({ header: this.sectionTitle('О приложении'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Column({ space: 10 }) {
-                                        Text('HeliBoard Harmony 0.3.1').fontSize(16)
+                                        Text('HeliBoard Harmony 0.3.2').fontSize(16)
                                             .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
                                         Text('Русский · English · GPL v3').fontSize(14)
                                             .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')

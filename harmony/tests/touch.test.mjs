@@ -63,8 +63,8 @@ test('compact keyboard geometry tracks phone width without stretching on tablets
     const phone = keyboardHeight(1170, 2532, 3, options) / 3;
     const tablet = keyboardHeight(2400, 3200, 2, options) / 2;
     assert.ok(narrow < phone);
-    assert.ok(phone >= 240 && phone <= 265);
-    assert.ok(tablet <= 265);
+    assert.ok(phone >= 270 && phone <= 285);
+    assert.ok(tablet <= 285);
     assert.ok(keyboardHeight(2532, 1170, 3, options) / 3 < narrow);
     const small = options.copy();
     small.height = 0.85;

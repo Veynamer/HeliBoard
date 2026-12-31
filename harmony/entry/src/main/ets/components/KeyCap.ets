@@ -10,6 +10,7 @@ export struct KeyCap {
     @Prop sensitive: boolean = true;
     @Prop shiftActive: boolean = false;
     @Prop previewEdge: string = '';
+    @Prop firstRow: boolean = false;
     onKey: (value: string) => void = () => {};
     onHold: (key: KeyboardKey) => void = () => {};
     onPressedChange: (pressed: boolean) => void = () => {};
@@ -122,10 +123,11 @@ export struct KeyCap {
         Stack({ alignContent: Alignment.Center }) {
             Stack({ alignContent: Alignment.Center }) {
                 if (this.keyData.icon.length > 0) {
-                    KeyIcon({ name: this.keyData.icon, iconSize: 22, tint: this.foreground() })
+                    KeyIcon({ name: this.keyData.value === 'shift' && this.shiftActive && this.keyData.icon === 'shift' ?
+                        'shift_on' : this.keyData.icon, iconSize: 22, tint: this.foreground() })
                 } else {
-                    Text(this.keyData.label)
-                        .fontSize(this.keyData.value === ' ' ? 15 : this.keyData.label.length > 1 ? 15 : 24)
+                    Text(this.keyData.value === ' ' ? '' : this.keyData.label)
+                        .fontSize(this.keyData.label.length > 1 ? 15 : 23)
                         .fontWeight(this.keyData.value === ' ' ? FontWeight.Medium : FontWeight.Regular)
                         .fontColor(this.foreground())
                         .maxLines(1)
@@ -133,9 +135,7 @@ export struct KeyCap {
             }
             .width('100%').height('100%')
             .backgroundColor(this.keyBackgroundColor())
-            .borderRadius(7)
-            .border({ width: { top: 0.5 }, color: $r('app.color.keyboard_key_edge') })
-            .shadow({ radius: 0, color: $r('app.color.keyboard_shadow'), offsetY: 1 })
+            .borderRadius(9)
             .scale({ x: this.pressed ? 0.98 : 1, y: this.pressed ? 0.98 : 1 })
             .animation({ duration: this.options.animations ? 65 : 0, curve: Curve.EaseOut })
             if (this.preview) {
@@ -148,7 +148,8 @@ export struct KeyCap {
                     .borderRadius(10)
                     .border({ width: 0.5, color: $r('app.color.keyboard_key_edge') })
                     .shadow({ radius: 5, color: $r('app.color.keyboard_shadow'), offsetY: 2 })
-                    .position({ x: this.previewEdge === 'start' ? 0 : this.previewEdge === 'end' ? '100%' : '50%', y: -54 })
+                    .position({ x: this.previewEdge === 'start' ? 0 : this.previewEdge === 'end' ? '100%' : '50%',
+                        y: this.firstRow ? -30 : -54 })
                     .translate({ x: this.previewEdge === 'start' ? 0 : this.previewEdge === 'end' ? -52 : -26 })
                     .transition(TransitionEffect.OPACITY.animation({
                         duration: this.options.animations ? 60 : 0, curve: Curve.EaseOut

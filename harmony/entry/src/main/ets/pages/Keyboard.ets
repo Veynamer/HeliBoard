@@ -56,11 +56,11 @@ struct Keyboard {
     }
 
     @Builder
-    toolbarButton(icon: string, label: string, action: () => void, selected: boolean = false) {
+    toolbarButton(icon: string, label: string, action: () => void) {
         Button({ type: ButtonType.Circle }) {
-            KeyIcon({ name: icon, iconSize: 19, tint: $r('app.color.keyboard_text') })
-        }.width(32).height(30).backgroundColor(selected ? $r('app.color.keyboard_control') : Color.Transparent)
-            .padding(6).focusable(false).accessibilityText(label).onClick(action)
+            KeyIcon({ name: icon, iconSize: 23, tint: $r('app.color.keyboard_text') })
+        }.width(40).height(36).backgroundColor(Color.Transparent)
+            .padding(7).focusable(false).accessibilityText(label).onClick(action)
     }
 
     @Builder
@@ -75,34 +75,31 @@ struct Keyboard {
     }
 
     build() {
-        Column({ space: 10 }) {
-            Row({ space: 3 }) {
+        Column({ space: 8 }) {
+            Row({ space: 4 }) {
                 if (this.alternatives.length > 0) {
                     Scroll() {
-                        Row({ space: 5 }) {
+                        Row({ space: 6 }) {
                             ForEach(this.alternatives, (alternative: string) => {
                                 Button(alternative, { type: ButtonType.Normal })
                                     .fontSize(23).fontColor($r('app.color.keyboard_text'))
                                     .backgroundColor($r('app.color.keyboard_key')).borderRadius(8)
-                                    .height(34).constraintSize({ minWidth: 40 }).padding({ left: 10, right: 10 })
+                                    .height(28).constraintSize({ minWidth: 38 }).padding({ left: 8, right: 8 })
                                     .focusable(false).onClick(() => this.press(alternative))
                             })
                         }
                     }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).layoutWeight(1)
-                    this.toolbarButton('keyboard', 'Закрыть варианты', () => { this.alternatives = []; })
+                        .backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
+                    Button('×').fontSize(22).height(28).width(32).padding(0)
+                        .fontColor($r('app.color.keyboard_secondary')).backgroundColor(Color.Transparent)
+                        .focusable(false).accessibilityText('Закрыть варианты').onClick(() => { this.alternatives = []; })
                 } else {
-                    this.toolbarButton(this.mode === 'emoji' ? 'keyboard' : 'smile', 'Emoji', () => this.showMode('emoji'), this.mode === 'emoji')
-                    this.toolbarButton('edit', 'Редактирование', () => this.showMode('edit'), this.mode === 'edit')
-                    this.toolbarButton('settings', 'Настройки', () => this.showMode('settings'), this.mode === 'settings')
-                    Blank()
                     Text(this.error.length > 0 ? 'Ошибка ввода' : this.mode === 'settings' ? 'Настройки' :
                         keyboardService.model.language === 'ru' ? 'Русский' : 'English')
                         .fontSize(12).fontColor($r('app.color.keyboard_secondary'))
-                    this.toolbarButton('down', 'Скрыть клавиатуру', () => this.press('hide'))
+                        .width('100%').textAlign(TextAlign.Center)
                 }
-            }.height(32).width('100%').padding({ left: 4, right: 4 })
-                .backgroundColor($r('app.color.keyboard_toolbar')).backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
-                .borderRadius(16).border({ width: 0.5, color: $r('app.color.keyboard_key_edge') }).zIndex(0)
+            }.height(28).width('100%').zIndex(0)
             if (this.mode === 'emoji') {
                 EmojiPanel({ onInsert: (text: string) => this.press(text),
                     onVariants: (variants: string[]) => { this.alternatives = variants; } }).layoutWeight(1)
@@ -129,14 +126,14 @@ struct Keyboard {
                 }.layoutWeight(1)
             } else {
                 ForEach(this.rows, (row: KeyboardKey[], rowIndex: number) => {
-                    Row({ space: 6 }) {
+                    Row({ space: 5 }) {
                         if (keyboardService.model.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
                             keyboardService.model.layer === 'letters') {
                             Blank().layoutWeight(0.45)
                         }
                         ForEach(row, (key: KeyboardKey, keyIndex: number) => {
                             KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
-                                shiftActive: keyboardService.model.shift !== 'off',
+                                shiftActive: keyboardService.model.shift !== 'off', firstRow: rowIndex === 0,
                                 previewEdge: keyIndex === 0 ? 'start' : keyIndex === row.length - 1 ? 'end' : '',
                                 onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed),
                                 onKey: (value: string) => this.press(value),
@@ -158,8 +155,27 @@ struct Keyboard {
                         .zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)
                 }, (_row: KeyboardKey[], index: number) => this.session + ':' + index)
             }
+            Row({ space: 4 }) {
+                this.toolbarButton(this.mode === 'keys' ? 'smile' : 'keyboard',
+                    this.mode === 'keys' ? 'Emoji' : 'Клавиши', () => this.showMode(this.mode === 'keys' ? 'emoji' : 'keys'))
+                this.toolbarButton('globe', 'Сменить язык', () => this.press('language'))
+                Blank()
+                Button({ type: ButtonType.Circle }) {
+                    KeyIcon({ name: 'more', iconSize: 23, tint: $r('app.color.keyboard_text') })
+                }.width(40).height(36).padding(7).backgroundColor(Color.Transparent).focusable(false)
+                    .accessibilityText('Действия клавиатуры')
+                    .bindMenu([
+                        { value: 'Знаки препинания', action: () => {
+                            this.mode = 'keys';
+                            this.alternatives = ['.', ',', '?', '!', ':', ';'];
+                        } },
+                        { value: 'Редактирование', action: () => this.showMode('edit') },
+                        { value: 'Настройки', action: () => this.showMode('settings') },
+                        { value: 'Скрыть клавиатуру', action: () => this.press('hide') }
+                    ])
+            }.height(36).width('100%').zIndex(0)
         }
-        .padding({ top: 6, left: 4, right: 4, bottom: 8 })
+        .padding({ top: 6, left: 4, right: 4, bottom: 4 })
         .width('100%').height('100%').backgroundColor($r('app.color.keyboard_background'))
     }
 }

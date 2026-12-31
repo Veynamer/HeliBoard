@@ -102,3 +102,20 @@ test('ordinary typing keeps the visual token stable, but Shift and number row ch
     assert.equal(model.rows()[0].map(key => key.value).join(''), '1234567890');
     assert.equal(model.rows()[1].length, 11);
 });
+
+test('reference bottom row keeps a wide accessible space between 123 and Return', () => {
+    const model = new KeyboardModel();
+    for (const language of ['ru', 'en']) {
+        model.language = language;
+        for (const layer of ['letters', 'symbols', 'more', 'numbers']) {
+            model.layer = layer;
+            const row = model.rows().at(-1);
+            assert.deepEqual(row.map(key => key.value), ['symbols', ' ', 'enter']);
+            assert.ok(row[1].weight > row[0].weight + row[2].weight);
+            assert.ok(row[1].label.length > 0);
+        }
+    }
+    model.layer = 'symbols';
+    assert.ok(model.rows().flat().some(key => key.value === '.'));
+    assert.ok(model.rows().flat().some(key => key.value === ','));
+});
