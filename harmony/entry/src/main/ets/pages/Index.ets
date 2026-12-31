@@ -42,7 +42,7 @@ struct Index {
                 Column({ space: 12 }) {
                     Row({ space: 16 }) {
                         Stack() {
-                            KeyIcon({ name: 'keyboard', size: 32, tint: $r('app.color.on_accent') })
+                            KeyIcon({ name: 'keyboard', iconSize: 32, tint: $r('app.color.on_accent') })
                         }.width(60).height(60).borderRadius(19).backgroundColor($r('app.color.accent'))
                         Column({ space: 5 }) {
                             Text('В вашем ритме').fontSize(22).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))

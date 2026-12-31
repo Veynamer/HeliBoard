@@ -24,9 +24,9 @@ export function iconResource(name: string): Resource {
 export struct KeyIcon {
     @Prop name: string = 'keyboard';
     @Prop tint: ResourceColor = $r('app.color.text_primary');
-    size: number = 23;
+    iconSize: number = 23;
 
     build() {
-        Image(iconResource(this.name)).width(this.size).height(this.size).fillColor(this.tint).draggable(false)
+        Image(iconResource(this.name)).width(this.iconSize).height(this.iconSize).fillColor(this.tint).draggable(false)
     }
 }

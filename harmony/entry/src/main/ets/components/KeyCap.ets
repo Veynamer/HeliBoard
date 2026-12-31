@@ -5,7 +5,7 @@ import { KeyIcon } from './KeyIcon';
 
 @Component
 export struct KeyCap {
-    @Prop key: KeyboardKey;
+    @Prop keyData: KeyboardKey;
     @Prop options: KeyboardOptions = new KeyboardOptions();
     @Prop sensitive: boolean = true;
     onKey: (value: string) => void = () => {};
@@ -43,10 +43,10 @@ export struct KeyCap {
             return;
         }
         this.preview = false;
-        if (this.key.value === 'backspace') {
+        if (this.keyData.value === 'backspace') {
             this.repeatTimer = setInterval(() => this.onKey('backspace'), 65);
         } else {
-            this.onHold(this.key);
+            this.onHold(this.keyData);
         }
     }
 
@@ -57,15 +57,15 @@ export struct KeyCap {
             this.stopTimers();
             this.touch.begin(point.x);
             this.pressed = true;
-            this.preview = this.options.keyPreview && !this.sensitive && this.key.value.length === 1 && this.key.value !== ' ';
-            if (this.key.value === 'backspace') {
+            this.preview = this.options.keyPreview && !this.sensitive && this.keyData.value.length === 1 && this.keyData.value !== ' ';
+            if (this.keyData.value === 'backspace') {
                 this.onKey('backspace');
             }
-            if (this.key.value === 'backspace' || this.key.value === 'shift' || this.key.alternatives.length > 0) {
+            if (this.keyData.value === 'backspace' || this.keyData.value === 'shift' || this.keyData.alternatives.length > 0) {
                 this.holdTimer = setTimeout(() => this.hold(), 380);
             }
         } else if (event.type === TouchType.Move && point !== undefined) {
-            if (this.key.value === ' ') {
+            if (this.keyData.value === ' ') {
                 const steps = this.touch.moveSpace(point.x);
                 for (let step = 0; step < Math.min(Math.abs(steps), 12); step++) {
                     this.onKey(steps < 0 ? 'cursor_left' : 'cursor_right');
@@ -78,53 +78,53 @@ export struct KeyCap {
             this.stopTimers();
             this.pressed = false;
             this.preview = false;
-            if (tap && this.key.value !== 'backspace') {
-                this.onKey(this.key.value);
+            if (tap && this.keyData.value !== 'backspace') {
+                this.onKey(this.keyData.value);
             }
         } else if (event.type === TouchType.Cancel) {
             this.cancel();
         }
     }
 
-    private background(): ResourceColor {
+    private keyBackgroundColor(): ResourceColor {
         if (this.pressed) {
             return $r('app.color.key_pressed');
         }
-        if (this.key.value === 'enter' || (this.key.value === 'shift' && this.key.icon === 'caps')) {
+        if (this.keyData.value === 'enter' || (this.keyData.value === 'shift' && this.keyData.icon === 'caps')) {
             return $r('app.color.accent');
         }
-        return this.key.icon.length > 0 || this.key.value === 'symbols' || this.key.value === 'more' ?
+        return this.keyData.icon.length > 0 || this.keyData.value === 'symbols' || this.keyData.value === 'more' ?
             $r('app.color.key_control') : $r('app.color.key_background');
     }
 
     private foreground(): ResourceColor {
-        return this.key.value === 'enter' || this.key.icon === 'caps' ? $r('app.color.on_accent') : $r('app.color.text_primary');
+        return this.keyData.value === 'enter' || this.keyData.icon === 'caps' ? $r('app.color.on_accent') : $r('app.color.text_primary');
     }
 
     build() {
         Stack({ alignContent: Alignment.Center }) {
             Stack({ alignContent: Alignment.Center }) {
-                if (this.key.icon.length > 0) {
-                    KeyIcon({ name: this.key.icon, tint: this.foreground() })
+                if (this.keyData.icon.length > 0) {
+                    KeyIcon({ name: this.keyData.icon, tint: this.foreground() })
                 } else {
-                    Text(this.key.label)
-                        .fontSize(this.key.value === ' ' ? 13 : this.key.label.length > 1 ? 14 : 23)
-                        .fontWeight(this.key.value === ' ' ? FontWeight.Medium : FontWeight.Regular)
+                    Text(this.keyData.label)
+                        .fontSize(this.keyData.value === ' ' ? 13 : this.keyData.label.length > 1 ? 14 : 23)
+                        .fontWeight(this.keyData.value === ' ' ? FontWeight.Medium : FontWeight.Regular)
                         .fontColor(this.foreground())
                         .maxLines(1)
                 }
-                if (this.key.hint.length > 0) {
-                    Text(this.key.hint).fontSize(9).fontColor($r('app.color.text_secondary'))
+                if (this.keyData.hint.length > 0) {
+                    Text(this.keyData.hint).fontSize(9).fontColor($r('app.color.text_secondary'))
                         .position({ right: 5, top: 3 })
                 }
             }
             .width('100%').height('100%')
-            .backgroundColor(this.background())
-            .borderRadius(this.key.value === ' ' ? 16 : 9)
+            .backgroundColor(this.keyBackgroundColor())
+            .borderRadius(this.keyData.value === ' ' ? 16 : 9)
             .scale({ x: this.pressed ? 0.94 : 1, y: this.pressed ? 0.95 : 1 })
             .animation({ duration: this.options.animations ? 85 : 0, curve: Curve.EaseOut })
-            if (this.key.value.length === 1 && this.key.value !== ' ') {
-                Text(this.key.label)
+            if (this.keyData.value.length === 1 && this.keyData.value !== ' ') {
+                Text(this.keyData.label)
                     .fontSize(30).fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.on_accent'))
                     .width(48).height(57)
@@ -140,11 +140,11 @@ export struct KeyCap {
         }
         .width('100%').height('100%')
         .focusable(false)
-        .accessibilityText(this.key.label)
+        .accessibilityText(this.keyData.label)
         .accessibilityLevel('yes')
         .onClick(() => {
             if (Date.now() - this.lastTouch > 500) {
-                this.onKey(this.key.value);
+                this.onKey(this.keyData.value);
             }
         })
         .onAreaChange((_old: Area, area: Area) => {

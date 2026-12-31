@@ -46,7 +46,7 @@ struct Keyboard {
     @Builder
     toolbarButton(icon: string, label: string, action: () => void, selected: boolean = false) {
         Button({ type: ButtonType.Circle }) {
-            KeyIcon({ name: icon, size: 21, tint: selected ? $r('app.color.accent') : $r('app.color.text_secondary') })
+            KeyIcon({ name: icon, iconSize: 21, tint: selected ? $r('app.color.accent') : $r('app.color.text_secondary') })
         }.width(36).height(34).backgroundColor(selected ? $r('app.color.key_control') : Color.Transparent)
             .padding(6).focusable(false).accessibilityText(label).onClick(action)
     }
@@ -122,7 +122,7 @@ struct Keyboard {
                             Blank().layoutWeight(0.45)
                         }
                         ForEach(row, (key: KeyboardKey, keyIndex: number) => {
-                            KeyCap({ key: key, options: this.options, sensitive: this.sensitive,
+                            KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
                                 onKey: (value: string) => this.press(value),
                                 onHold: (held: KeyboardKey) => {
                                     if (held.value === 'shift') {

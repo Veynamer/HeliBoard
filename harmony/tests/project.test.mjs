@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
+
+test('custom components do not redeclare the ArkUI members that broke compilation', async () => {
+    const directory = new URL('../entry/src/main/ets/components/', import.meta.url);
+    const files = (await readdir(directory)).filter(file => file.endsWith('.ets'));
+    for (const file of files) {
+        const source = await readFile(new URL(file, directory), 'utf8');
+        assert.doesNotMatch(source, /^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:private|public|protected|readonly)\s+)*(?:key|size|background)\s*[:(]/m, file);
+    }
+});
 
 test('project and Hvigor declare the same project model version', async () => {
     const project = await readJson('oh-package.json5');
