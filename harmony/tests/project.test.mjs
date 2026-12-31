@@ -26,7 +26,7 @@ test('floating navigation uses native bottom tabs, backdrop blur and scroll inse
     }
 });
 
-test('reference layout has a neutral Return and moves working tools below the keys', async () => {
+test('keyboard tools stay in the top row without duplicating the native bottom panel', async () => {
     for (const theme of ['base', 'dark']) {
         const { color } = await readJson('entry/src/main/resources/' + theme + '/element/ios_keyboard_colors.json');
         const colors = new Map(color.map(entry => [entry.name, entry.value]));
@@ -34,10 +34,15 @@ test('reference layout has a neutral Return and moves working tools below the ke
         assert.equal(colors.get('keyboard_on_action'), colors.get('keyboard_text'));
     }
     const source = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
-    const toolsPosition = source.indexOf("this.toolbarButton('globe'");
+    const toolsPosition = source.indexOf("KeyIcon({ name: 'more'");
     const rowsPosition = source.indexOf('ForEach(this.rows');
-    assert.ok(rowsPosition >= 0 && toolsPosition > rowsPosition);
-    assert.ok(source.includes("() => this.press('language')"));
+    assert.ok(toolsPosition >= 0 && toolsPosition < rowsPosition);
+    assert.ok(source.indexOf('this.toolbarButton(this.mode') < rowsPosition);
+    assert.ok(!source.includes("this.toolbarButton('globe'"));
+    assert.ok(!source.includes('.height(36)'));
+    assert.ok(!source.slice(rowsPosition).includes('.bindMenu(['));
+    assert.ok(source.includes("keyboardService.selectLanguage('ru')"));
+    assert.ok(source.includes("keyboardService.selectLanguage('en')"));
     assert.ok(source.includes('.bindMenu(['));
     assert.ok(source.includes('keyboardService.openSettings()'));
     assert.ok(source.includes("this.showMode('edit')"));

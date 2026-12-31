@@ -159,6 +159,10 @@ class KeyboardService {
     }
 
     press(value: string): void {
+        if (value === 'language') {
+            this.selectLanguage(this.model.language === 'ru' ? 'en' : 'ru');
+            return;
+        }
         if (this.sensitive && ['select_all', 'copy', 'cut'].includes(value)) {
             return;
         }
@@ -166,10 +170,6 @@ class KeyboardService {
         const command = this.model.press(value);
         if (before !== this.model.viewToken()) {
             this.notify();
-        }
-        if (value === 'language') {
-            settingsStore.saveLanguage(this.model.language).catch(() => this.reportError());
-            this.synchronizeSubtype();
         }
         if (command.kind === 'none') {
             return;
@@ -189,6 +189,18 @@ class KeyboardService {
     lockShift(): void {
         this.model.shift = 'locked';
         this.notify();
+    }
+
+    selectLanguage(language: string): void {
+        if (language !== 'ru' && language !== 'en') {
+            return;
+        }
+        this.subtypeLanguage = language;
+        this.model.language = language;
+        this.model.shift = 'off';
+        this.notify();
+        settingsStore.saveLanguage(language).catch(() => this.reportError());
+        this.synchronizeSubtype();
     }
 
     private synchronizeSubtype(): void {

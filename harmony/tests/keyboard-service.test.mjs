@@ -107,14 +107,40 @@ test('the language button changes layout, invalidates the UI and synchronizes th
 });
 
 test('the native language switch changes the same keyboard model and saves its language', async () => {
+    const revision = storage.get('keyboardRevision');
     listeners.get('setSubtype')({ id: 'heliboard_en' });
     await settle();
     assert.equal(keyboardService.model.language, 'en');
     assert.equal(settingsStore.language, 'en');
+    assert.equal(keyboardService.model.rows()[0][0].value, 'q');
+    assert.ok(storage.get('keyboardRevision') > revision);
     listeners.get('setSubtype')({ id: 'heliboard_ru_en' });
     await settle();
     assert.equal(keyboardService.model.language, 'ru');
     assert.equal(settingsStore.language, 'ru');
+    assert.equal(keyboardService.model.rows()[0][0].value, 'й');
+});
+
+test('fallback menu selects the requested language instead of toggling it', async () => {
+    keyboardService.selectLanguage('en');
+    keyboardService.selectLanguage('en');
+    await settle();
+    assert.equal(keyboardService.model.language, 'en');
+    assert.equal(settingsStore.language, 'en');
+    assert.equal(switches.at(-1).id, 'heliboard_en');
+    keyboardService.selectLanguage('ru');
+    await settle();
+    assert.equal(keyboardService.model.language, 'ru');
+    assert.equal(switches.at(-1).id, 'heliboard_ru_en');
+});
+
+test('unknown system subtypes and unsupported fallback languages leave the active layout intact', () => {
+    const revision = storage.get('keyboardRevision');
+    listeners.get('setSubtype')({ id: 'another_keyboard' });
+    keyboardService.selectLanguage('unsupported');
+    assert.equal(keyboardService.model.language, 'ru');
+    assert.equal(storage.get('keyboardRevision'), revision);
+    assert.equal(switches.length, 0);
 });
 
 test('settings open the standalone entry ability with a settings route and hide the IME', async () => {

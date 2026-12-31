@@ -63,8 +63,8 @@ test('compact keyboard geometry tracks phone width without stretching on tablets
     const phone = keyboardHeight(1170, 2532, 3, options) / 3;
     const tablet = keyboardHeight(2400, 3200, 2, options) / 2;
     assert.ok(narrow < phone);
-    assert.ok(phone >= 270 && phone <= 285);
-    assert.ok(tablet <= 285);
+    assert.ok(phone >= 230 && phone <= 245);
+    assert.ok(tablet <= 245);
     assert.ok(keyboardHeight(2532, 1170, 3, options) / 3 < narrow);
     const small = options.copy();
     small.height = 0.85;
@@ -72,4 +72,16 @@ test('compact keyboard geometry tracks phone width without stretching on tablets
     large.height = 1.25;
     assert.ok(keyboardHeight(1170, 2532, 3, small) < phone * 3);
     assert.ok(keyboardHeight(1170, 2532, 3, large) > phone * 3);
+});
+
+test('keyboard height reserves only the top controls, rows and gaps, not the removed bottom toolbar', () => {
+    const options = new KeyboardOptions();
+    const rowHeight = 42;
+    const topControls = 28;
+    const padding = 10;
+    const gap = 8;
+    for (const rows of [4, 5]) {
+        options.numberRow = rows === 5;
+        assert.equal(keyboardHeight(1170, 2532, 3, options) / 3, topControls + padding + rows * (rowHeight + gap));
+    }
 });

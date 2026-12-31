@@ -19,7 +19,7 @@ export function keyboardHeight(width: number, height: number, density: number, o
     const landscape = width > height;
     const rowHeight = landscape ? 28 : Math.max(34, Math.min(42, width / safeDensity * 0.108));
     const rows = options.numberRow ? 5 : 4;
-    const base = 82 + rows * (rowHeight + 8);
+    const base = 38 + rows * (rowHeight + 8);
     const scale = Math.max(0.85, Math.min(1.25, options.height));
     return Math.round(Math.min(base * scale * safeDensity, height * (landscape ? 0.65 : 0.44)));
 }
