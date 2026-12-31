@@ -31,7 +31,7 @@ const settingsStore = {
     saveLanguage: async language => { settingsStore.language = language; }
 };
 const context = {
-    abilityInfo: { bundleName: 'io.github.veynamer.heliboard' },
+    extensionAbilityInfo: { bundleName: 'io.github.veynamer.heliboard' },
     startAbility: async want => {
         if (rejectLaunch) throw new Error('Cannot launch');
         launches.push(want);

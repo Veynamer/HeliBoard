@@ -198,7 +198,7 @@ class KeyboardService {
         }
         const language = this.model.language;
         inputMethod.switchCurrentInputMethodSubtype({
-            name: context.abilityInfo.bundleName,
+            name: context.extensionAbilityInfo.bundleName,
             id: language === 'en' ? 'heliboard_en' : 'heliboard_ru_en',
             locale: language === 'en' ? 'en-US' : 'ru-RU',
             language: language
@@ -213,7 +213,7 @@ class KeyboardService {
             return;
         }
         context.startAbility({
-            bundleName: context.abilityInfo.bundleName,
+            bundleName: context.extensionAbilityInfo.bundleName,
             moduleName: 'entry',
             abilityName: 'EntryAbility',
             parameters: { 'heliboard.openSettings': true }
