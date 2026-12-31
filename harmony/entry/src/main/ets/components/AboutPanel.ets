@@ -26,6 +26,6 @@ export struct AboutPanel {
     }
 
     build() {
-        NativePage({ title: $r('app.string.about'), scroller: this.scroller, content: () => this.information() })
+        NativePage({ title: $r('app.string.about'), scroller: this.scroller, content: (): void => this.information() })
     }
 }

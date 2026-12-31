@@ -37,6 +37,6 @@ export struct TypingTest {
     }
 
     build() {
-        NativePage({ title: $r('app.string.test_keyboard'), scroller: this.scroller, content: () => this.fields() })
+        NativePage({ title: $r('app.string.test_keyboard'), scroller: this.scroller, content: (): void => this.fields() })
     }
 }

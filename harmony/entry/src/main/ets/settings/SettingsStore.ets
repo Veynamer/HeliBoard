@@ -79,7 +79,7 @@ class SettingsStore {
             await storage.flush();
         } catch (failure) {
             await this.refresh().catch(() => { this.storage = undefined; });
-            throw failure;
+            throw failure as Error;
         }
         this.read();
     }
