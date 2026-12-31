@@ -38,7 +38,7 @@ struct Index {
     build() {
         Column() {
             if (USE_HDS_FLOATING_TABS) {
-                HdsTabs({ barPosition: BarPosition.End, index: $$this.selectedTab }) {
+                HdsTabs({ barPosition: BarPosition.End, index: this.selectedTab }) {
                     this.tabs()
                 }.barOverlap(true).vertical(false)
                     .barFloatingStyle({ barWidth: { smallWidth: 300, mediumWidth: 340, largeWidth: 360 }, barBottomMargin: 8 })

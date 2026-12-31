@@ -60,6 +60,17 @@ test('keyboard tools stay in the top row without duplicating the native bottom p
     assert.ok(!source.includes(".backgroundColor($r('app.color.keyboard_toolbar'))"));
 });
 
+test('HdsTabs uses an explicit index and change callback instead of the unsupported native two-way macro', async () => {
+    const source = await readFile(new URL('../entry/src/main/ets/pages/Index.ets', import.meta.url), 'utf8');
+    const start = source.indexOf('HdsTabs({');
+    const end = source.indexOf('} else {', start);
+    assert.ok(start >= 0 && end > start);
+    const nativeTabs = source.slice(start, end);
+    assert.ok(nativeTabs.includes('index: this.selectedTab'));
+    assert.ok(nativeTabs.includes('.onChange((index: number) => { this.selectedTab = index; })'));
+    assert.ok(!nativeTabs.includes('$$this'));
+});
+
 test('native card list items opt out of the default fixed height to fit their content', async () => {
     for (const path of ['components/SettingsHome.ets', 'components/SettingsForm.ets',
         'components/TypingTest.ets', 'components/AboutPanel.ets']) {
