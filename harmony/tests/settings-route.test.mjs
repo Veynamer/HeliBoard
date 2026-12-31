@@ -4,7 +4,7 @@ import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import { after, test } from 'node:test';
 
 globalThis.LocalStorage = class {
-    constructor(values) { this.values = new Map(Object.entries(values)); }
+    constructor(values = {}) { this.values = new Map(Object.entries(values)); }
     setOrCreate(key, value) { this.values.set(key, value); }
     get(key) { return this.values.get(key); }
 };
