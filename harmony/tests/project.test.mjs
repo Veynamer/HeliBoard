@@ -4,10 +4,16 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
-test('floating navigation uses native bottom tabs, backdrop blur and scroll insets', async () => {
+test('floating navigation uses UIDesign Kit on supported systems and keeps the native ArkUI fallback', async () => {
     const source = await readFile(new URL('../entry/src/main/ets/pages/Index.ets', import.meta.url), 'utf8');
+    const design = await readFile(new URL('../entry/src/main/ets/components/NativeDesign.ets', import.meta.url), 'utf8');
     assert.ok(source.includes('barPosition: BarPosition.End'));
-    assert.ok(source.includes('BottomTabBarStyle.of(icon, label)'));
+    assert.ok(source.includes('BottomTabBarStyle.of('));
+    assert.ok(source.includes("import { HdsTabs } from '@kit.UIDesignKit'"));
+    assert.ok(source.includes('.barFloatingStyle('));
+    assert.ok(source.includes('if (USE_HDS_FLOATING_TABS)'));
+    assert.ok(design.includes('deviceInfo.sdkApiVersion >= 23'));
+    assert.ok(design.includes("canIUse('SystemCapability.UIDesign.HDSComponent.Core')"));
     assert.ok(source.includes('.barOverlap(true)'));
     assert.ok(source.includes('index: $$this.selectedTab'));
     assert.ok(source.includes('new CommonModifier().borderRadius(32).clip(true)'));
@@ -17,8 +23,12 @@ test('floating navigation uses native bottom tabs, backdrop blur and scroll inse
     assert.ok(source.includes('deviceInfo.sdkApiVersion < 15'));
     assert.ok(!source.includes('navigationItem('));
     assert.ok(!source.includes('TabsController'));
-    assert.ok(source.includes('bottomInset: 80'));
-    assert.equal(source.split('.contentEndOffset(80)').length - 1, 2);
+    assert.ok(source.includes('bottomInset: TAB_CONTENT_INSET'));
+    for (const name of ['SettingsHome', 'SettingsForm', 'TypingTest', 'AboutPanel']) {
+        const content = await readFile(new URL('../entry/src/main/ets/components/' + name + '.ets', import.meta.url), 'utf8');
+        assert.ok(content.includes('.contentEndOffset('), name);
+        assert.ok(content.includes('.contentStartOffset(PAGE_TITLE_INSET + 8)'), name);
+    }
     assert.ok(source.includes('.margin({ bottom: 8 })'));
     for (const theme of ['base', 'dark']) {
         const { color } = await readJson('entry/src/main/resources/' + theme + '/element/navigation_colors.json');
@@ -51,7 +61,8 @@ test('keyboard tools stay in the top row without duplicating the native bottom p
 });
 
 test('native card list items opt out of the default fixed height to fit their content', async () => {
-    for (const path of ['components/SettingsPanel.ets', 'pages/Index.ets']) {
+    for (const path of ['components/SettingsHome.ets', 'components/SettingsForm.ets',
+        'components/TypingTest.ets', 'components/AboutPanel.ets']) {
         const source = await readFile(new URL('../entry/src/main/ets/' + path, import.meta.url), 'utf8');
         const cards = source.split('ListItem({ style: ListItemStyle.CARD })').length - 1;
         assert.ok(cards > 0, path);
@@ -78,13 +89,29 @@ test('keyboard themes stay separate from native Harmony settings', async () => {
             assert.match(color.value, /^#[0-9A-F]{6}([0-9A-F]{2})?$/);
         }
     }
-    const settings = await readFile(new URL('../entry/src/main/ets/components/SettingsPanel.ets', import.meta.url), 'utf8');
+    const settings = await readFile(new URL('../entry/src/main/ets/components/SettingsForm.ets', import.meta.url), 'utf8');
+    const control = await readFile(new URL('../entry/src/main/ets/components/SettingControl.ets', import.meta.url), 'utf8');
     assert.ok(settings.includes('ListItemGroupStyle.CARD'));
     assert.ok(settings.includes('ListItemStyle.CARD'));
-    assert.ok(settings.includes('ToggleType.Switch'));
-    assert.ok(settings.includes('Slider('));
-    assert.ok(settings.includes('sys.color.ohos_id_color_text_primary'));
+    assert.ok(control.includes('ToggleType.Switch'));
+    assert.ok(control.includes('Slider('));
+    assert.ok(control.includes('sys.color.ohos_id_color_text_primary'));
     assert.ok(!settings.includes('app.color.keyboard_'));
+    assert.ok(!control.includes('app.color.keyboard_'));
+});
+
+test('native navigation binds scroll effects to the actual page scrollers without scripted blur or titles', async () => {
+    for (const component of ['NativePage', 'SettingsPanel']) {
+        const source = await readFile(new URL('../entry/src/main/ets/components/' + component + '.ets', import.meta.url), 'utf8');
+        assert.ok(source.includes('HdsNavigation'));
+        assert.ok(source.includes('.bindToScrollable('));
+        assert.ok(source.includes('NavigationTitleMode.Mini'));
+        assert.ok(!source.includes('setInterval'));
+        assert.ok(!source.includes('.onScroll('));
+    }
+    const source = await readFile(new URL('../entry/src/main/ets/components/NativeDesign.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes('ScrollEffectType.COMMON_BLUR'));
+    assert.ok(source.includes('USE_HDS_NAVIGATION ? 56 : 0'));
 });
 
 test('keys have no blur layers and the shared surface creates only visible previews and popups', async () => {

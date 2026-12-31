@@ -11,6 +11,7 @@ export function iconResource(name: string): Resource {
         case 'smile': return $r('app.media.ic_smile');
         case 'edit': return $r('app.media.ic_edit');
         case 'settings': return $r('app.media.ic_settings');
+        case 'appearance': return $r('app.media.ic_edit');
         case 'down': return $r('app.media.ic_down');
         case 'left': return $r('app.media.ic_left');
         case 'right': return $r('app.media.ic_right');

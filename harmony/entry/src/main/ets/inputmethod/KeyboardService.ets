@@ -261,11 +261,12 @@ class KeyboardService {
     }
 
     updateOptions(options: KeyboardOptions): void {
-        settingsStore.save(options).catch(() => this.reportError());
-        this.model.numberRow = options.numberRow;
-        this.model.showHints = options.showHints;
-        this.notify();
-        this.resize().catch(() => this.reportError());
+        settingsStore.save(options).then(async () => {
+            this.model.numberRow = settingsStore.options.numberRow;
+            this.model.showHints = settingsStore.options.showHints;
+            this.notify();
+            await this.resize();
+        }).catch(() => this.reportError());
     }
 
     private async execute(command: KeyboardCommand, client: inputMethodEngine.InputClient,

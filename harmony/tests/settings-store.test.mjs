@@ -8,10 +8,13 @@ const values = new Map();
 let rejectFlush = false;
 let flushes = 0;
 let cached;
+let beforeFlush;
+let rejectLoad = false;
 globalThis.heliboardPreferencesTest = {
     preferences: {
         removePreferencesFromCache: async () => { cached = undefined; },
         getPreferences: async () => {
+            if (rejectLoad) throw new Error('Read failure');
             if (!cached) {
                 const snapshot = new Map(values);
                 cached = {
@@ -19,6 +22,7 @@ globalThis.heliboardPreferencesTest = {
                     putSync: (key, value) => snapshot.set(key, value),
                     flush: async () => {
                         flushes++;
+                        if (beforeFlush) await beforeFlush();
                         if (rejectFlush) throw new Error('Storage failure');
                         for (const [key, value] of snapshot) values.set(key, value);
                     }
@@ -48,6 +52,8 @@ beforeEach(async () => {
     values.clear();
     rejectFlush = false;
     flushes = 0;
+    beforeFlush = undefined;
+    rejectLoad = false;
     await settingsStore.reload({});
 });
 after(() => { hook.deregister(); delete globalThis.heliboardPreferencesTest; });
@@ -129,4 +135,66 @@ test('returning from another process refreshes persisted settings instead of reu
     await settingsStore.reload({});
     assert.equal(settingsStore.options.numberRow, true);
     assert.equal(settingsStore.options.longPressDelay, 900);
+});
+
+test('failed writes restore the published options and cannot leak into a later unrelated write', async () => {
+    const options = new KeyboardOptions();
+    options.numberRow = true;
+    rejectFlush = true;
+    await assert.rejects(settingsStore.save(options), /Storage failure/);
+    assert.equal(settingsStore.options.numberRow, false);
+    rejectFlush = false;
+    await settingsStore.saveLanguage('en');
+    await settingsStore.reload({});
+    assert.equal(settingsStore.options.numberRow, false);
+    assert.equal(settingsStore.language, 'en');
+});
+
+test('writes publish new state only after flush and retain a private copy of requested options', async () => {
+    let releaseFlush;
+    let flushStarted;
+    const started = new Promise(resolve => { flushStarted = resolve; });
+    const blocked = new Promise(resolve => { releaseFlush = resolve; });
+    beforeFlush = async () => { flushStarted(); await blocked; };
+    const options = new KeyboardOptions();
+    options.numberRow = true;
+    const saved = settingsStore.save(options);
+    options.numberRow = false;
+    await started;
+    assert.equal(settingsStore.options.numberRow, false);
+    releaseFlush();
+    await saved;
+    assert.equal(settingsStore.options.numberRow, true);
+});
+
+test('queued saves and reloads cannot overtake each other or lose language changes', async () => {
+    const options = new KeyboardOptions();
+    options.fontScale = 1.15;
+    await Promise.all([settingsStore.save(options), settingsStore.saveLanguage('en'),
+        settingsStore.saveInterfaceLanguage('ru'), settingsStore.reload({})]);
+    assert.equal(settingsStore.options.fontScale, 1.15);
+    assert.equal(settingsStore.language, 'en');
+    assert.equal(settingsStore.interfaceLanguage, 'ru');
+});
+
+test('a language-only save preserves settings changed by the other process since the last load', async () => {
+    values.set('numberRow', true);
+    await settingsStore.saveLanguage('en');
+    await settingsStore.reload({});
+    assert.equal(settingsStore.options.numberRow, true);
+});
+
+test('unsupported language identifiers are rejected without writing', async () => {
+    await assert.rejects(settingsStore.saveLanguage('unknown'), /Unsupported/);
+    await assert.rejects(settingsStore.saveInterfaceLanguage('unknown'), /Unsupported/);
+    assert.equal(flushes, 0);
+});
+
+test('a failed load does not poison the queue and can be retried', async () => {
+    rejectLoad = true;
+    await assert.rejects(settingsStore.reload({}), /Read failure/);
+    rejectLoad = false;
+    await settingsStore.reload({});
+    await settingsStore.saveLanguage('en');
+    assert.equal(settingsStore.language, 'en');
 });

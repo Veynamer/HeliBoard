@@ -12,6 +12,8 @@ let panelHidden = 0;
 let rejectLaunch = false;
 let throwLaunch = false;
 let reloads = 0;
+let beforeSave = async () => {};
+let rejectSave = false;
 const panel = {
     resize: async () => {},
     setUiContent: async () => {},
@@ -29,6 +31,11 @@ const settingsStore = {
     language: 'ru',
     open: async () => {},
     reload: async () => { reloads++; },
+    save: async options => {
+        await beforeSave();
+        if (rejectSave) throw new Error('Storage failure');
+        settingsStore.options = options.normalized();
+    },
     saveLanguage: async language => { settingsStore.language = language; }
 };
 const context = {
@@ -88,6 +95,8 @@ beforeEach(async () => {
     rejectLaunch = false;
     throwLaunch = false;
     reloads = 0;
+    beforeSave = async () => {};
+    rejectSave = false;
     settingsStore.options = new KeyboardOptions();
     settingsStore.language = 'ru';
     keyboardService.start(context);
@@ -212,4 +221,28 @@ test('returning to an editor applies options changed in the standalone settings'
     assert.equal(keyboardService.model.language, 'en');
     assert.equal(keyboardService.model.showHints, false);
     assert.equal(keyboardService.model.rows()[0].map(key => key.value).join(''), '1234567890');
+});
+
+test('runtime option updates do not publish or resize before settings are persisted', async () => {
+    let release;
+    const blocked = new Promise(resolve => { release = resolve; });
+    beforeSave = () => blocked;
+    const options = new KeyboardOptions();
+    options.numberRow = true;
+    keyboardService.updateOptions(options);
+    await settle();
+    assert.equal(keyboardService.model.numberRow, false);
+    release();
+    await settle();
+    assert.equal(keyboardService.model.numberRow, true);
+});
+
+test('a failed runtime settings write leaves the current layout unchanged', async () => {
+    rejectSave = true;
+    const options = new KeyboardOptions();
+    options.numberRow = true;
+    keyboardService.updateOptions(options);
+    await settle();
+    assert.equal(keyboardService.model.numberRow, false);
+    assert.equal(storage.get('keyboardError'), 'error_input');
 });

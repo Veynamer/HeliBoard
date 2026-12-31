@@ -1,5 +1,11 @@
 {
     "string": [
+        { "name": "search_settings", "value": "Поиск настроек" },
+        { "name": "no_settings_found", "value": "Настройки не найдены" },
+        { "name": "loading", "value": "Загрузка" },
+        { "name": "retry", "value": "Повторить" },
+        { "name": "email_address", "value": "Электронная почта" },
+        { "name": "number", "value": "Число" },
         {
             "name": "module_desc",
             "value": "Клавиатура HeliBoard"

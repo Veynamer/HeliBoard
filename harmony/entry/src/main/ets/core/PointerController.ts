@@ -33,6 +33,16 @@ export class PointerController {
     onKey: (value: string) => void = () => {};
     onHoldShift: () => void = () => {};
 
+    configure(holdDelay: number, spaceSwipe: boolean): boolean {
+        if (this.holdDelay === holdDelay && this.spaceSwipe === spaceSwipe) {
+            return false;
+        }
+        this.cancel();
+        this.holdDelay = holdDelay;
+        this.spaceSwipe = spaceSwipe;
+        return true;
+    }
+
     setLayout(frames: KeyFrame[], width: number, height: number): void {
         const identity = frames.map((frame: KeyFrame) => frame.id + ':' + frame.key.value.toLowerCase()).join('|');
         if (this.width !== width || this.height !== height || this.layoutIdentity !== identity) {

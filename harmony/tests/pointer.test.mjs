@@ -21,6 +21,29 @@ function keyboard(language = 'ru') {
     return { model, controller, events, refresh, point };
 }
 
+test('unchanged options preserve active overlapping touches when the UI refreshes', () => {
+    const { controller, point, events } = keyboard();
+    controller.down(1, ...point('е'), 0);
+    assert.equal(controller.configure(400, true), false);
+    controller.down(2, ...point('т'), 10);
+    assert.equal(controller.configure(400, true), false);
+    controller.up(2, ...point('т'), 20);
+    controller.up(1, ...point('е'), 30);
+    assert.deepEqual(events, ['е', 'т']);
+});
+
+test('changing gesture options cancels old holds without entering their letters', () => {
+    const { controller, point, events } = keyboard();
+    controller.down(1, ...point('е'), 0);
+    assert.equal(controller.configure(750, false), true);
+    controller.advance(1000);
+    controller.up(1, ...point('е'), 1010);
+    assert.equal(controller.pointers.length, 0);
+    assert.equal(controller.holdDelay, 750);
+    assert.equal(controller.spaceSwipe, false);
+    assert.deepEqual(events, []);
+});
+
 test('the configured long-press delay controls opening variants', () => {
     const { controller, point } = keyboard();
     controller.holdDelay = 750;

@@ -1,7 +1,10 @@
 import { CommonModifier } from '@kit.ArkUI';
 import { deviceInfo } from '@kit.BasicServicesKit';
-import { APP_VERSION } from '../core/AppInfo';
+import { HdsTabs } from '@kit.UIDesignKit';
 import { SettingsPanel } from '../components/SettingsPanel';
+import { TypingTest } from '../components/TypingTest';
+import { AboutPanel } from '../components/AboutPanel';
+import { USE_HDS_FLOATING_TABS, TAB_CONTENT_INSET } from '../components/NativeDesign';
 
 @Entry({ useSharedStorage: true })
 @Component
@@ -19,72 +22,35 @@ struct Index {
             .shadow({ radius: 14, color: $r('app.color.navigation_shadow'), offsetY: 3 });
     }
 
-    private tabStyle(icon: Resource, label: Resource): BottomTabBarStyle {
-        return BottomTabBarStyle.of(icon, label).layoutMode(LayoutMode.VERTICAL).padding(8)
-            .labelStyle({ font: { size: 11 }, selectedColor: $r('sys.color.ohos_id_color_emphasize'),
-                unselectedColor: $r('sys.color.ohos_id_color_text_secondary') })
-            .iconStyle({ selectedColor: $r('sys.color.ohos_id_color_emphasize'),
-                unselectedColor: $r('sys.color.ohos_id_color_text_secondary') });
-    }
-
     @Builder
-    testField(placeholder: Resource, type: InputType, enter: EnterKeyType) {
-        ListItem({ style: ListItemStyle.CARD }) {
-            TextInput({ placeholder: placeholder }).type(type).enterKeyType(enter)
-                .fontSize(16).fontColor($r('sys.color.ohos_id_color_text_primary'))
-                .placeholderColor($r('sys.color.ohos_id_color_text_secondary'))
-                .height(52).margin({ top: 4, bottom: 4 })
-        }.height(undefined)
+    tabs() {
+        TabContent() {
+            SettingsPanel({ bottomInset: TAB_CONTENT_INSET })
+        }.tabBar(BottomTabBarStyle.of($r('app.media.ic_settings'), $r('app.string.settings')))
+        TabContent() {
+            TypingTest()
+        }.tabBar(BottomTabBarStyle.of($r('app.media.ic_keyboard'), $r('app.string.test_keyboard')))
+        TabContent() {
+            AboutPanel()
+        }.tabBar(BottomTabBarStyle.of($r('app.media.ic_info'), $r('app.string.about')))
     }
 
     build() {
-        Tabs({ barPosition: BarPosition.End, index: $$this.selectedTab, barModifier: this.tabBarModifier }) {
-            TabContent() {
-                SettingsPanel({ bottomInset: 80 })
-            }.tabBar(this.tabStyle($r('app.media.ic_settings'), $r('app.string.settings')))
-            TabContent() {
-                Navigation() {
-                    List({ space: 12 }) {
-                        ListItemGroup({ style: ListItemGroupStyle.CARD }) {
-                            this.testField($r('app.string.test_text'), InputType.Normal, EnterKeyType.Next)
-                            this.testField($r('app.string.search'), InputType.Normal, EnterKeyType.Search)
-                            this.testField($r('app.string.phone_number'), InputType.PhoneNumber, EnterKeyType.Next)
-                            this.testField($r('app.string.password'), InputType.Password, EnterKeyType.Done)
-                            ListItem({ style: ListItemStyle.CARD }) {
-                                TextArea({ placeholder: $r('app.string.multiline_text') }).height(112)
-                                    .fontSize(16).fontColor($r('sys.color.ohos_id_color_text_primary'))
-                                    .placeholderColor($r('sys.color.ohos_id_color_text_secondary'))
-                                    .margin({ top: 4, bottom: 4 })
-                            }.height(undefined)
-                        }
-                    }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(80)
-                }.title($r('app.string.test_keyboard')).titleMode(NavigationTitleMode.Mini)
-                    .mode(NavigationMode.Stack).hideBackButton(true)
-            }.tabBar(this.tabStyle($r('app.media.ic_keyboard'), $r('app.string.test_keyboard')))
-            TabContent() {
-                Navigation() {
-                    List({ space: 12 }) {
-                        ListItemGroup({ style: ListItemGroupStyle.CARD }) {
-                            ListItem({ style: ListItemStyle.CARD }) {
-                                Column({ space: 10 }) {
-                                    Text('HeliBoard').fontSize(20)
-                                        .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
-                                    Text($r('app.string.app_version', APP_VERSION)).fontSize(14)
-                                        .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
-                                    Text('GNU GPL v3').fontSize(14)
-                                        .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
-                                }.padding(16).width('100%')
-                            }.height(undefined)
-                        }
-                    }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(80)
-                }.title($r('app.string.about')).titleMode(NavigationTitleMode.Mini)
-                    .mode(NavigationMode.Stack).hideBackButton(true)
-            }.tabBar(this.tabStyle($r('app.media.ic_info'), $r('app.string.about')))
-        }.barMode(BarMode.Fixed).barWidth('78%').barHeight(64).barOverlap(true)
-            .barBackgroundColor($r('app.color.navigation_glass'))
-            .barBackgroundBlurStyle(BlurStyle.COMPONENT_THIN)
-            .animationDuration(180).width('100%').height('100%')
-            .onChange((index: number) => { this.selectedTab = index; })
-            .backgroundColor($r('sys.color.ohos_id_color_sub_background'))
+        Column() {
+            if (USE_HDS_FLOATING_TABS) {
+                HdsTabs({ barPosition: BarPosition.End, index: $$this.selectedTab }) {
+                    this.tabs()
+                }.barOverlap(true).vertical(false)
+                    .barFloatingStyle({ barWidth: { smallWidth: 300, mediumWidth: 340, largeWidth: 360 }, barBottomMargin: 8 })
+                    .onChange((index: number) => { this.selectedTab = index; }).width('100%').height('100%')
+            } else {
+                Tabs({ barPosition: BarPosition.End, index: $$this.selectedTab, barModifier: this.tabBarModifier }) {
+                    this.tabs()
+                }.barMode(BarMode.Fixed).barWidth('78%').barHeight(64).barOverlap(true)
+                    .barBackgroundColor($r('app.color.navigation_glass'))
+                    .barBackgroundBlurStyle(BlurStyle.COMPONENT_THIN).animationDuration(180)
+                    .onChange((index: number) => { this.selectedTab = index; }).width('100%').height('100%')
+            }
+        }.width('100%').height('100%').backgroundColor($r('sys.color.ohos_id_color_sub_background'))
     }
 }

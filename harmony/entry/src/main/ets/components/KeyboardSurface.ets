@@ -46,9 +46,10 @@ export struct KeyboardSurface {
     }
 
     private applyOptions(): void {
-        this.resetContext();
-        this.controller.holdDelay = this.options.longPressDelay;
-        this.controller.spaceSwipe = this.options.spaceSwipe;
+        if (this.controller.configure(this.options.longPressDelay, this.options.spaceSwipe)) {
+            clearTimeout(this.timer);
+            this.publish();
+        }
     }
 
     private resetContext(): void {

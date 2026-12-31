@@ -42,9 +42,10 @@ test('all application string references and emoji accessibility labels resolve',
 
 test('settings use native resources and native app-language selection, without old promotional or container text', async () => {
     const panel = await read('entry/src/main/ets/components/SettingsPanel.ets');
+    const languages = await read('entry/src/main/ets/components/LanguageSettings.ets');
     const index = await read('entry/src/main/ets/pages/Index.ets');
     assert.ok(panel.includes('i18n.System.setAppPreferredLanguage(language)'));
-    assert.ok(panel.includes('INTERFACE_LANGUAGES'));
+    assert.ok(languages.includes('INTERFACE_LANGUAGES'));
     assert.ok(panel.includes('NavPathStack'));
     for (const source of [panel, index]) {
         assert.doesNotMatch(source, /Droidmony|офлайн|Словари, автокоррекция|системные компоненты|подсветка и плавный/i);

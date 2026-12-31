@@ -1,5 +1,11 @@
 {
     "string": [
+        { "name": "search_settings", "value": "Search settings" },
+        { "name": "no_settings_found", "value": "No settings found" },
+        { "name": "loading", "value": "Loading" },
+        { "name": "retry", "value": "Try again" },
+        { "name": "email_address", "value": "Email address" },
+        { "name": "number", "value": "Number" },
         {
             "name": "module_desc",
             "value": "HeliBoard keyboard"

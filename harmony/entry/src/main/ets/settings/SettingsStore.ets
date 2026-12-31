@@ -1,39 +1,54 @@
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { KeyboardOptions } from '../core/KeyboardOptions';
+import { INTERFACE_LANGUAGES } from '../core/InterfaceLanguages';
+import type { InterfaceLanguage } from '../core/InterfaceLanguages';
 
 class SettingsStore {
     options: KeyboardOptions = new KeyboardOptions();
     language: string = 'ru';
     interfaceLanguage: string = 'default';
     private storage: preferences.Preferences | undefined = undefined;
-    private opening: Promise<void> | undefined = undefined;
-    private refreshing: Promise<void> = Promise.resolve();
+    private context: common.Context | undefined = undefined;
+    private pending: Promise<void> = Promise.resolve();
 
-    open(context: common.Context): Promise<void> {
-        if (this.opening === undefined) {
-            this.opening = this.load(context).catch(() => {
-                this.opening = undefined;
-                throw new Error('Could not load keyboard settings');
-            });
-        }
-        return this.opening;
+    private enqueue(operation: () => Promise<void>): Promise<void> {
+        const result = this.pending.then(operation);
+        this.pending = result.catch(() => {});
+        return result;
     }
 
-    private async load(context: common.Context): Promise<void> {
-        this.storage = await preferences.getPreferences(context, { name: 'heliboard_settings' });
+    open(context: common.Context): Promise<void> {
+        return this.enqueue(async () => {
+            this.context = context;
+            if (this.storage === undefined) {
+                await this.load();
+            }
+        });
+    }
+
+    private async load(): Promise<void> {
+        if (this.context === undefined) {
+            throw new Error('Keyboard settings have not been opened');
+        }
+        this.storage = await preferences.getPreferences(this.context, { name: 'heliboard_settings' });
         this.read();
     }
 
-    async reload(context: common.Context): Promise<void> {
-        const refresh = this.refreshing.then(async () => {
-            await this.open(context);
-            this.storage = undefined;
-            await preferences.removePreferencesFromCache(context, 'heliboard_settings');
-            await this.load(context);
+    private async refresh(): Promise<void> {
+        if (this.context === undefined) {
+            throw new Error('Keyboard settings have not been opened');
+        }
+        this.storage = undefined;
+        await preferences.removePreferencesFromCache(this.context, 'heliboard_settings');
+        await this.load();
+    }
+
+    reload(context: common.Context): Promise<void> {
+        return this.enqueue(async () => {
+            this.context = context;
+            await this.refresh();
         });
-        this.refreshing = refresh.catch(() => {});
-        await refresh;
     }
 
     private read(): void {
@@ -44,49 +59,61 @@ class SettingsStore {
         options.numberRow = this.storage.getSync('numberRow', false) as boolean;
         options.keyPreview = this.storage.getSync('keyPreview', true) as boolean;
         options.animations = this.storage.getSync('animations', true) as boolean;
-        options.height = Math.max(0.85, Math.min(1.25, this.storage.getSync('height', 1) as number));
+        options.height = this.storage.getSync('height', 1) as number;
         options.showHints = this.storage.getSync('showHints', true) as boolean;
         options.longPressDelay = this.storage.getSync('longPressDelay', 400) as number;
         options.spaceSwipe = this.storage.getSync('spaceSwipe', true) as boolean;
         options.fontScale = this.storage.getSync('fontScale', 1) as number;
         this.options = options.normalized();
         this.language = this.storage.getSync('language', 'ru') === 'en' ? 'en' : 'ru';
-        this.interfaceLanguage = this.storage.getSync('interfaceLanguage', 'default') as string;
+        const language = this.storage.getSync('interfaceLanguage', 'default');
+        this.interfaceLanguage = INTERFACE_LANGUAGES.some((item: InterfaceLanguage) => item.id === language) ?
+            language as string : 'default';
     }
 
-    async saveInterfaceLanguage(language: string): Promise<void> {
-        await this.refreshing;
-        if (this.storage !== undefined) {
-            this.storage.putSync('interfaceLanguage', language);
-            await this.storage.flush();
+    private async write(change: (storage: preferences.Preferences) => void): Promise<void> {
+        await this.refresh();
+        const storage = this.storage!;
+        try {
+            change(storage);
+            await storage.flush();
+        } catch (failure) {
+            await this.refresh().catch(() => { this.storage = undefined; });
+            throw failure;
         }
-        this.interfaceLanguage = language;
+        this.read();
     }
 
-    async saveLanguage(language: string): Promise<void> {
-        await this.refreshing;
-        this.language = language;
-        if (this.storage !== undefined) {
-            this.storage.putSync('language', language);
-            await this.storage.flush();
+    saveInterfaceLanguage(language: string): Promise<void> {
+        if (!INTERFACE_LANGUAGES.some((item: InterfaceLanguage) => item.id === language)) {
+            return Promise.reject(new Error('Unsupported interface language'));
         }
+        return this.enqueue(() => this.write((storage: preferences.Preferences) => {
+            storage.putSync('interfaceLanguage', language);
+        }));
     }
 
-    async save(options: KeyboardOptions): Promise<void> {
-        options = options.normalized();
-        await this.refreshing;
-        this.options = options.copy();
-        if (this.storage !== undefined) {
-            this.storage.putSync('numberRow', options.numberRow);
-            this.storage.putSync('keyPreview', options.keyPreview);
-            this.storage.putSync('animations', options.animations);
-            this.storage.putSync('height', options.height);
-            this.storage.putSync('showHints', options.showHints);
-            this.storage.putSync('longPressDelay', options.longPressDelay);
-            this.storage.putSync('spaceSwipe', options.spaceSwipe);
-            this.storage.putSync('fontScale', options.fontScale);
-            await this.storage.flush();
+    saveLanguage(language: string): Promise<void> {
+        if (language !== 'ru' && language !== 'en') {
+            return Promise.reject(new Error('Unsupported keyboard language'));
         }
+        return this.enqueue(() => this.write((storage: preferences.Preferences) => {
+            storage.putSync('language', language);
+        }));
+    }
+
+    save(options: KeyboardOptions): Promise<void> {
+        const snapshot = options.normalized();
+        return this.enqueue(() => this.write((storage: preferences.Preferences) => {
+            storage.putSync('numberRow', snapshot.numberRow);
+            storage.putSync('keyPreview', snapshot.keyPreview);
+            storage.putSync('animations', snapshot.animations);
+            storage.putSync('height', snapshot.height);
+            storage.putSync('showHints', snapshot.showHints);
+            storage.putSync('longPressDelay', snapshot.longPressDelay);
+            storage.putSync('spaceSwipe', snapshot.spaceSwipe);
+            storage.putSync('fontScale', snapshot.fontScale);
+        }));
     }
 }
 
