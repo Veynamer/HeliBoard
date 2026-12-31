@@ -5,7 +5,6 @@ import { settingsStore } from '../settings/SettingsStore';
 import { KeyCap } from '../components/KeyCap';
 import { KeyIcon } from '../components/KeyIcon';
 import { EmojiPanel } from '../components/EmojiPanel';
-import { SettingsPanel } from '../components/SettingsPanel';
 
 @Entry
 @Component
@@ -19,6 +18,13 @@ struct Keyboard {
     @State options: KeyboardOptions = new KeyboardOptions();
     @State mode: string = 'keys';
     @State activeKeyId: string = '';
+    @State layoutToken: string = '';
+    @State language: string = 'ru';
+    @State layer: string = 'letters';
+    @State shiftActive: boolean = false;
+    @State panelWidth: number = 360;
+    @State panelTop: number = 0;
+    @State panelHeight: number = 280;
 
     aboutToAppear(): void {
         this.refresh();
@@ -33,6 +39,10 @@ struct Keyboard {
     private refresh(): void {
         this.rows = keyboardService.model.rows();
         this.options = settingsStore.options.copy();
+        this.layoutToken = keyboardService.model.viewToken();
+        this.language = keyboardService.model.language;
+        this.layer = keyboardService.model.layer;
+        this.shiftActive = keyboardService.model.shift !== 'off';
     }
 
     private press(value: string): void {
@@ -94,8 +104,7 @@ struct Keyboard {
                         .fontColor($r('app.color.keyboard_secondary')).backgroundColor(Color.Transparent)
                         .focusable(false).accessibilityText('Закрыть варианты').onClick(() => { this.alternatives = []; })
                 } else {
-                    Text(this.error.length > 0 ? 'Ошибка ввода' : this.mode === 'settings' ? 'Настройки' :
-                        keyboardService.model.language === 'ru' ? 'Русский' : 'English')
+                    Text(this.error.length > 0 ? this.error : this.language === 'ru' ? 'Русский' : 'English')
                         .fontSize(12).fontColor($r('app.color.keyboard_secondary'))
                         .width('100%').textAlign(TextAlign.Center)
                 }
@@ -103,10 +112,6 @@ struct Keyboard {
             if (this.mode === 'emoji') {
                 EmojiPanel({ onInsert: (text: string) => this.press(text),
                     onVariants: (variants: string[]) => { this.alternatives = variants; } }).layoutWeight(1)
-            } else if (this.mode === 'settings') {
-                SettingsPanel({ options: this.options, onChange: (options: KeyboardOptions) => {
-                    keyboardService.updateOptions(options);
-                } }).layoutWeight(1)
             } else if (this.mode === 'edit') {
                 Column({ space: 8 }) {
                     Row({ space: 8 }) {
@@ -127,33 +132,32 @@ struct Keyboard {
             } else {
                 ForEach(this.rows, (row: KeyboardKey[], rowIndex: number) => {
                     Row({ space: 5 }) {
-                        if (keyboardService.model.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
-                            keyboardService.model.layer === 'letters') {
+                        if (this.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
+                            this.layer === 'letters') {
                             Blank().layoutWeight(0.45)
                         }
                         ForEach(row, (key: KeyboardKey, keyIndex: number) => {
                             KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
-                                shiftActive: keyboardService.model.shift !== 'off', firstRow: rowIndex === 0,
+                                shiftActive: this.shiftActive, firstRow: rowIndex === 0, panelWidth: this.panelWidth,
+                                panelTop: this.panelTop, panelHeight: this.panelHeight,
                                 previewEdge: keyIndex === 0 ? 'start' : keyIndex === row.length - 1 ? 'end' : '',
                                 onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed),
                                 onKey: (value: string) => this.press(value),
                                 onHold: (held: KeyboardKey) => {
                                     if (held.value === 'shift') {
                                         keyboardService.lockShift();
-                                    } else {
-                                        this.alternatives = held.alternatives;
                                     }
                                 } })
                                 .layoutWeight(key.weight).height('100%')
                                 .zIndex(this.activeKeyId === rowIndex + ':' + keyIndex ? 1 : 0)
                         }, (_key: KeyboardKey, keyIndex: number) => String(keyIndex))
-                        if (keyboardService.model.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
-                            keyboardService.model.layer === 'letters') {
+                        if (this.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
+                            this.layer === 'letters') {
                             Blank().layoutWeight(0.45)
                         }
                     }.width('100%').layoutWeight(1).clip(false)
                         .zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)
-                }, (_row: KeyboardKey[], index: number) => this.session + ':' + index)
+                }, (_row: KeyboardKey[], index: number) => this.session + ':' + this.layoutToken + ':' + index)
             }
             Row({ space: 4 }) {
                 this.toolbarButton(this.mode === 'keys' ? 'smile' : 'keyboard',
@@ -170,12 +174,20 @@ struct Keyboard {
                             this.alternatives = ['.', ',', '?', '!', ':', ';'];
                         } },
                         { value: 'Редактирование', action: () => this.showMode('edit') },
-                        { value: 'Настройки', action: () => this.showMode('settings') },
+                        { value: 'Настройки', action: () => {
+                            this.resetPanel();
+                            keyboardService.openSettings();
+                        } },
                         { value: 'Скрыть клавиатуру', action: () => this.press('hide') }
                     ])
             }.height(36).width('100%').zIndex(0)
         }
         .padding({ top: 6, left: 4, right: 4, bottom: 4 })
         .width('100%').height('100%').backgroundColor($r('app.color.keyboard_background'))
+        .onAreaChange((_old: Area, area: Area) => {
+            this.panelWidth = Number(area.width);
+            this.panelTop = Number(area.globalPosition.y);
+            this.panelHeight = Number(area.height);
+        })
     }
 }

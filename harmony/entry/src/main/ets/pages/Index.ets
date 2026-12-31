@@ -11,7 +11,7 @@ struct Index {
     @State options: KeyboardOptions = new KeyboardOptions();
     @State ready: boolean = false;
     @State status: string = '';
-    @State selectedTab: number = 0;
+    @StorageLink('settingsTab') selectedTab: number = 0;
     private tabBarModifier: CommonModifier | undefined = this.createTabBarModifier();
 
     aboutToAppear(): void {
@@ -31,7 +31,7 @@ struct Index {
             return undefined;
         }
         return new CommonModifier().borderRadius(32).clip(true)
-            .constraintSize({ minWidth: 260, maxWidth: 340 }).margin({ bottom: 16 })
+            .constraintSize({ minWidth: 260, maxWidth: 340 }).margin({ bottom: 8 })
             .border({ width: 0.75, color: $r('app.color.navigation_outline') })
             .shadow({ radius: 14, color: $r('app.color.navigation_shadow'), offsetY: 3 });
     }
@@ -69,7 +69,7 @@ struct Index {
                 }
                 Tabs({ barPosition: BarPosition.End, index: $$this.selectedTab, barModifier: this.tabBarModifier }) {
                     TabContent() {
-                        SettingsPanel({ options: this.options, bottomInset: 96,
+                        SettingsPanel({ options: this.options, bottomInset: 80,
                             onChange: (options: KeyboardOptions) => this.save(options) })
                             .enabled(this.ready)
                     }.tabBar(this.tabStyle($r('app.media.ic_settings'), 'Настройки'))
@@ -96,7 +96,7 @@ struct Index {
                                         .padding(16).width('100%')
                                 }.height(undefined)
                             }
-                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(96)
+                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(80)
                     }.tabBar(this.tabStyle($r('app.media.ic_keyboard'), 'Проверка'))
                     TabContent() {
                         List({ space: 12 }) {
@@ -114,7 +114,7 @@ struct Index {
                             ListItemGroup({ header: this.sectionTitle('О приложении'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Column({ space: 10 }) {
-                                        Text('HeliBoard Harmony 0.3.3').fontSize(16)
+                                        Text('HeliBoard Harmony 0.3.4').fontSize(16)
                                             .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
                                         Text('Русский · English · GPL v3').fontSize(14)
                                             .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
@@ -124,7 +124,7 @@ struct Index {
                                     }.padding(16).width('100%')
                                 }.height(undefined)
                             }
-                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(96)
+                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(80)
                     }.tabBar(this.tabStyle($r('app.media.ic_info'), 'Справка'))
                 }.barMode(BarMode.Fixed).barWidth('78%').barHeight(64).barOverlap(true)
                     .barBackgroundColor($r('app.color.navigation_glass'))

@@ -12,7 +12,7 @@ export function parseLayout(text, localeText) {
     }));
     return text.trim().split(/\r?\n\s*\r?\n/).map(row => row.split(/\r?\n/).map(line => {
         const [text, ...popups] = line.trim().split(/\s+/);
-        return { text, alternatives: [...new Set([...popups, ...(localePopups.get(text) ?? [])])] };
+        return { text, alternatives: [...new Set([...popups, ...(localePopups.get(text) ?? [])])].filter(value => value !== text) };
     }));
 }
 
@@ -20,7 +20,7 @@ export async function generateLayouts() {
     const layouts = [];
     for (const [id, label, filename] of [['en', 'English', 'qwerty'], ['ru', 'Русский', 'russian']]) {
         const text = await readFile(new URL(`layouts/main/${filename}.txt`, upstream), 'utf8');
-        const localeFile = id === 'en' ? 'more_popups_main' : id;
+        const localeFile = id === 'en' ? 'more_popups_all' : id;
         const locale = await readFile(new URL(`locale_key_texts/${localeFile}.txt`, upstream), 'utf8');
         layouts.push({ id, label, rows: parseLayout(text, locale) });
     }

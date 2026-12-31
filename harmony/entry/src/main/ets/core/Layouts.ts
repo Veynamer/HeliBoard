@@ -21,7 +21,9 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 },
                 {
                     "text": "w",
-                    "alternatives": []
+                    "alternatives": [
+                        "ŵ"
+                    ]
                 },
                 {
                     "text": "e",
@@ -30,39 +32,93 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                         "è",
                         "ê",
                         "ë",
-                        "ē"
+                        "ē",
+                        "ė",
+                        "ę",
+                        "ě",
+                        "ə",
+                        "ẻ",
+                        "ẽ",
+                        "ẹ",
+                        "ề",
+                        "ế",
+                        "ể",
+                        "ễ",
+                        "ệ",
+                        "ĕ"
                     ]
                 },
                 {
                     "text": "r",
-                    "alternatives": []
+                    "alternatives": [
+                        "ř",
+                        "ŕ",
+                        "ŗ"
+                    ]
                 },
                 {
                     "text": "t",
-                    "alternatives": []
+                    "alternatives": [
+                        "ť",
+                        "ţ",
+                        "þ",
+                        "ț",
+                        "ŧ"
+                    ]
                 },
                 {
                     "text": "y",
-                    "alternatives": []
+                    "alternatives": [
+                        "ý",
+                        "ÿ",
+                        "ĳ",
+                        "ŷ",
+                        "þ",
+                        "ỳ",
+                        "ỷ",
+                        "ỹ",
+                        "ỵ"
+                    ]
                 },
                 {
                     "text": "u",
                     "alternatives": [
                         "ú",
-                        "û",
                         "ü",
                         "ù",
-                        "ū"
+                        "ū",
+                        "û",
+                        "ů",
+                        "ű",
+                        "ų",
+                        "ũ",
+                        "µ",
+                        "ủ",
+                        "ụ",
+                        "ư",
+                        "ừ",
+                        "ứ",
+                        "ử",
+                        "ữ",
+                        "ự",
+                        "ŭ"
                     ]
                 },
                 {
                     "text": "i",
                     "alternatives": [
                         "í",
-                        "î",
+                        "ì",
                         "ï",
+                        "î",
                         "ī",
-                        "ì"
+                        "į",
+                        "ı",
+                        "ĳ",
+                        "ĩ",
+                        "ỉ",
+                        "ị",
+                        "ĭ"
                     ]
                 },
                 {
@@ -72,10 +128,26 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                         "ô",
                         "ö",
                         "ò",
+                        "õ",
                         "œ",
                         "ø",
                         "ō",
-                        "õ"
+                        "º",
+                        "ő",
+                        "ỏ",
+                        "ọ",
+                        "ồ",
+                        "ố",
+                        "ổ",
+                        "ỗ",
+                        "ộ",
+                        "ơ",
+                        "ờ",
+                        "ớ",
+                        "ở",
+                        "ỡ",
+                        "ợ",
+                        "ŏ"
                     ]
                 },
                 {
@@ -87,25 +159,50 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 {
                     "text": "a",
                     "alternatives": [
-                        "à",
                         "á",
                         "â",
                         "ä",
-                        "æ",
+                        "à",
                         "ã",
+                        "æ",
                         "å",
-                        "ā"
+                        "ā",
+                        "ą",
+                        "ª",
+                        "ă",
+                        "ả",
+                        "ạ",
+                        "ằ",
+                        "ắ",
+                        "ẳ",
+                        "ẵ",
+                        "ặ",
+                        "ầ",
+                        "ấ",
+                        "ẩ",
+                        "ẫ",
+                        "ậ"
                     ]
                 },
                 {
                     "text": "s",
                     "alternatives": [
-                        "ß"
+                        "ß",
+                        "š",
+                        "ś",
+                        "ş",
+                        "ș",
+                        "ŝ",
+                        "ſ"
                     ]
                 },
                 {
                     "text": "d",
-                    "alternatives": []
+                    "alternatives": [
+                        "ď",
+                        "đ",
+                        "ð"
+                    ]
                 },
                 {
                     "text": "f",
@@ -113,29 +210,54 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 },
                 {
                     "text": "g",
-                    "alternatives": []
+                    "alternatives": [
+                        "ğ",
+                        "ģ",
+                        "ġ",
+                        "g\\'",
+                        "ĝ"
+                    ]
                 },
                 {
                     "text": "h",
-                    "alternatives": []
+                    "alternatives": [
+                        "ĥ",
+                        "ħ"
+                    ]
                 },
                 {
                     "text": "j",
-                    "alternatives": []
+                    "alternatives": [
+                        "ĵ"
+                    ]
                 },
                 {
                     "text": "k",
-                    "alternatives": []
+                    "alternatives": [
+                        "ķ",
+                        "ĸ"
+                    ]
                 },
                 {
                     "text": "l",
-                    "alternatives": []
+                    "alternatives": [
+                        "ł",
+                        "ĺ",
+                        "ļ",
+                        "ľ",
+                        "ŀ",
+                        "l·l"
+                    ]
                 }
             ],
             [
                 {
                     "text": "z",
-                    "alternatives": []
+                    "alternatives": [
+                        "ž",
+                        "ź",
+                        "ż"
+                    ]
                 },
                 {
                     "text": "x",
@@ -144,12 +266,19 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 {
                     "text": "c",
                     "alternatives": [
-                        "ç"
+                        "ç",
+                        "ć",
+                        "č",
+                        "ċ",
+                        "ĉ"
                     ]
                 },
                 {
                     "text": "v",
-                    "alternatives": []
+                    "alternatives": [
+                        "w",
+                        "ŵ"
+                    ]
                 },
                 {
                     "text": "b",
@@ -158,7 +287,12 @@ export const LANGUAGE_LAYOUTS: LanguageLayout[] = [
                 {
                     "text": "n",
                     "alternatives": [
-                        "ñ"
+                        "ñ",
+                        "ń",
+                        "ň",
+                        "ņ",
+                        "ŉ",
+                        "ŋ"
                     ]
                 },
                 {

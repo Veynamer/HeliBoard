@@ -17,8 +17,9 @@ test('floating navigation uses native bottom tabs, backdrop blur and scroll inse
     assert.ok(source.includes('deviceInfo.sdkApiVersion < 15'));
     assert.ok(!source.includes('navigationItem('));
     assert.ok(!source.includes('TabsController'));
-    assert.ok(source.includes('bottomInset: 96'));
-    assert.equal(source.split('.contentEndOffset(96)').length - 1, 2);
+    assert.ok(source.includes('bottomInset: 80'));
+    assert.equal(source.split('.contentEndOffset(80)').length - 1, 2);
+    assert.ok(source.includes('.margin({ bottom: 8 })'));
     for (const theme of ['base', 'dark']) {
         const { color } = await readJson('entry/src/main/resources/' + theme + '/element/navigation_colors.json');
         assert.deepEqual(color.map(entry => entry.name).sort(), ['navigation_glass', 'navigation_outline', 'navigation_shadow']);
@@ -38,7 +39,7 @@ test('reference layout has a neutral Return and moves working tools below the ke
     assert.ok(rowsPosition >= 0 && toolsPosition > rowsPosition);
     assert.ok(source.includes("() => this.press('language')"));
     assert.ok(source.includes('.bindMenu(['));
-    assert.ok(source.includes("this.showMode('settings')"));
+    assert.ok(source.includes('keyboardService.openSettings()'));
     assert.ok(source.includes("this.showMode('edit')"));
     assert.ok(source.includes("this.press('hide')"));
     assert.ok(!source.includes(".backgroundColor($r('app.color.keyboard_toolbar'))"));
@@ -87,10 +88,41 @@ test('only a visible key preview creates a blur layer, with centered text', asyn
     const preview = key.slice(key.indexOf('if (this.preview)'));
     assert.ok(preview.includes('TextAlign.Center'));
     assert.ok(preview.includes('backgroundBlurStyle(BlurStyle.COMPONENT_THIN)'));
-    assert.equal(key.split('backgroundBlurStyle(').length - 1, 1);
+    assert.equal(key.split('backgroundBlurStyle(').length - 1, 2);
     assert.equal(page.split('backgroundBlurStyle(').length - 1, 1);
     assert.ok(key.includes("this.previewEdge === 'start' ? 0"));
     assert.ok(key.includes("this.previewEdge === 'end' ? -52 : -26"));
+});
+
+test('layout changes rebuild cached ForEach rows and UI labels use reactive state', async () => {
+    const source = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes("this.session + ':' + this.layoutToken + ':' + index"));
+    assert.ok(source.includes('this.layoutToken = keyboardService.model.viewToken()'));
+    assert.ok(source.includes("@State language: string = 'ru'"));
+    assert.ok(source.includes('this.language = keyboardService.model.language'));
+    assert.ok(!source.includes('this.alternatives = held.alternatives'));
+});
+
+test('settings launch the standalone ability, never an embedded keyboard panel', async () => {
+    const page = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+    const service = await readFile(new URL('../entry/src/main/ets/inputmethod/KeyboardService.ets', import.meta.url), 'utf8');
+    const ability = await readFile(new URL('../entry/src/main/ets/entryability/EntryAbility.ets', import.meta.url), 'utf8');
+    assert.ok(!page.includes('SettingsPanel'));
+    assert.ok(!page.includes("this.showMode('settings')"));
+    assert.ok(service.includes('context.startAbility({'));
+    assert.ok(service.includes("abilityName: 'EntryAbility'"));
+    assert.ok(service.includes('await settingsStore.reload(this.context)'));
+    assert.ok(ability.includes('onNewWant(want: Want)'));
+    assert.ok(ability.includes("AppStorage.setOrCreate('settingsTab', 0)"));
+});
+
+test('long-press letters use a local sliding popup and release commits the selected variant', async () => {
+    const source = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes('this.selectedAlternative = variantIndex(point.x, point.y'));
+    assert.ok(source.includes('this.keyData.alternatives[this.selectedAlternative]'));
+    assert.ok(source.includes('this.onKey(alternative)'));
+    assert.ok(source.includes('.position({ x: this.variantGeometry.left, y: this.variantGeometry.top })'));
+    assert.ok(source.includes('this.variantRows = []'));
 });
 
 test('emoji category buttons give their text the full button area without shrinking', async () => {
@@ -137,7 +169,7 @@ test('the HAP registers a public input method, subtype and keyboard page without
     const { src } = await readJson('entry/src/main/resources/base/profile/main_pages.json');
     assert.ok(src.includes('pages/Keyboard'));
     const { subtypes } = await readJson('entry/src/main/resources/base/profile/input_method_config.json');
-    assert.equal(subtypes.length, 1);
+    assert.deepEqual(subtypes.map(subtype => subtype.locale), ['ru-RU', 'en-US']);
     assert.equal(subtypes[0].id, 'heliboard_ru_en');
 });
 

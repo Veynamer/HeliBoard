@@ -1,6 +1,8 @@
-import { inputMethodEngine, InputMethodExtensionContext } from '@kit.IMEKit';
+import { inputMethod, inputMethodEngine } from '@kit.IMEKit';
+import type { InputMethodExtensionContext, InputMethodSubtype } from '@kit.IMEKit';
 import { display } from '@kit.ArkUI';
-import { KeyboardModel, KeyboardCommand } from '../core/KeyboardModel';
+import { KeyboardModel } from '../core/KeyboardModel';
+import type { KeyboardCommand } from '../core/KeyboardModel';
 import { SessionQueue } from '../core/SessionQueue';
 import { KeyboardOptions, keyboardHeight } from '../core/KeyboardOptions';
 import { settingsStore } from '../settings/SettingsStore';
@@ -19,6 +21,20 @@ class KeyboardService {
     private editorReady: Promise<void> = Promise.resolve();
     private optionsReady: Promise<void> = Promise.resolve();
     private sensitive: boolean = true;
+    private context: InputMethodExtensionContext | undefined = undefined;
+    private subtypeLanguage: string | undefined = undefined;
+
+    private onSubtype = (subtype: InputMethodSubtype): void => {
+        const language = subtype.id === 'heliboard_en' ? 'en' : subtype.id === 'heliboard_ru_en' ? 'ru' : '';
+        if (language.length === 0) {
+            return;
+        }
+        this.subtypeLanguage = language;
+        this.model.language = language;
+        this.model.shift = 'off';
+        this.notify();
+        this.optionsReady.then(() => settingsStore.saveLanguage(language)).catch(() => this.reportError());
+    };
 
     private onInputStart = (controller: inputMethodEngine.KeyboardController, client: inputMethodEngine.InputClient): void => {
         this.endSession();
@@ -26,7 +42,15 @@ class KeyboardService {
         this.controller = controller;
         const session = this.session;
         AppStorage.setOrCreate('keyboardError', '');
-        this.editorReady = this.optionsReady.then(() => this.readEditor(client, session));
+        this.editorReady = this.optionsReady.then(async () => {
+            if (this.context !== undefined) {
+                await settingsStore.reload(this.context);
+            }
+            if (this.session === session) {
+                this.model.numberRow = settingsStore.options.numberRow;
+                await this.readEditor(client, session);
+            }
+        });
         Promise.all([this.panelReady, this.editorReady]).then(async () => {
             if (this.session === session && this.panel !== undefined) {
                 await this.resize();
@@ -45,16 +69,18 @@ class KeyboardService {
     };
 
     start(context: InputMethodExtensionContext): void {
+        this.context = context;
         const engine = inputMethodEngine.getInputMethodAbility();
         this.engine = engine;
         const lifecycle = ++this.lifecycle;
         this.optionsReady = settingsStore.open(context).then(() => {
             this.model.numberRow = settingsStore.options.numberRow;
-            this.model.language = settingsStore.language;
+            this.model.language = this.subtypeLanguage ?? settingsStore.language;
             this.notify();
         }).catch(() => this.reportError());
         engine.on('inputStart', this.onInputStart);
         engine.on('inputStop', this.onInputStop);
+        engine.on('setSubtype', this.onSubtype);
         display.on('change', this.onDisplayChange);
         this.panelReady = this.createPanel(engine, context, lifecycle);
         this.panelReady.catch(() => this.reportError());
@@ -65,6 +91,7 @@ class KeyboardService {
         this.endSession();
         this.engine?.off('inputStart', this.onInputStart);
         this.engine?.off('inputStop', this.onInputStop);
+        this.engine?.off('setSubtype', this.onSubtype);
         display.off('change', this.onDisplayChange);
         const panel = this.panel;
         this.panel = undefined;
@@ -72,6 +99,8 @@ class KeyboardService {
             await this.engine.destroyPanel(panel);
         }
         this.engine = undefined;
+        this.context = undefined;
+        this.subtypeLanguage = undefined;
     }
 
     private async createPanel(engine: inputMethodEngine.InputMethodAbility,
@@ -140,6 +169,7 @@ class KeyboardService {
         }
         if (value === 'language') {
             settingsStore.saveLanguage(this.model.language).catch(() => this.reportError());
+            this.synchronizeSubtype();
         }
         if (command.kind === 'none') {
             return;
@@ -159,6 +189,39 @@ class KeyboardService {
     lockShift(): void {
         this.model.shift = 'locked';
         this.notify();
+    }
+
+    private synchronizeSubtype(): void {
+        const context = this.context;
+        if (context === undefined) {
+            return;
+        }
+        const language = this.model.language;
+        inputMethod.switchCurrentInputMethodSubtype({
+            name: context.abilityInfo.bundleName,
+            id: language === 'en' ? 'heliboard_en' : 'heliboard_ru_en',
+            locale: language === 'en' ? 'en-US' : 'ru-RU',
+            language: language
+        }).catch(() => {
+            AppStorage.setOrCreate('keyboardError', 'Язык изменён, но системный переключатель недоступен');
+        });
+    }
+
+    openSettings(): void {
+        const context = this.context;
+        if (context === undefined) {
+            return;
+        }
+        context.startAbility({
+            bundleName: context.abilityInfo.bundleName,
+            moduleName: 'entry',
+            abilityName: 'EntryAbility',
+            parameters: { 'heliboard.openSettings': true }
+        }).then(async () => {
+            await this.panel?.hide();
+        }).catch(() => {
+            AppStorage.setOrCreate('keyboardError', 'Не удалось открыть приложение настроек');
+        });
     }
 
     updateOptions(options: KeyboardOptions): void {

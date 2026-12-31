@@ -1,7 +1,7 @@
 {
     "modelVersion": "6.0.0",
     "name": "heliboard-harmony",
-    "version": "0.3.3",
+    "version": "0.3.4",
     "description": "Native HarmonyOS input method port of HeliBoard",
     "license": "GPL-3.0-only",
     "dependencies": {},

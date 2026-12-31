@@ -1,6 +1,8 @@
 {
     "string": [
         { "name": "module_desc", "value": "Offline Russian and English keyboard. Experimental HeliBoard HarmonyOS port." },
-        { "name": "keyboard_label", "value": "HeliBoard · RU / EN" }
+        { "name": "keyboard_label", "value": "HeliBoard · RU / EN" },
+        { "name": "keyboard_ru", "value": "HeliBoard · Русский" },
+        { "name": "keyboard_en", "value": "HeliBoard · English" }
     ]
 }

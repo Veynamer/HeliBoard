@@ -20,6 +20,18 @@ class SettingsStore {
 
     private async load(context: common.Context): Promise<void> {
         this.storage = await preferences.getPreferences(context, { name: 'heliboard_settings' });
+        this.read();
+    }
+
+    async reload(context: common.Context): Promise<void> {
+        await this.open(context);
+        this.read();
+    }
+
+    private read(): void {
+        if (this.storage === undefined) {
+            return;
+        }
         const options = new KeyboardOptions();
         options.numberRow = this.storage.getSync('numberRow', false) as boolean;
         options.keyPreview = this.storage.getSync('keyPreview', true) as boolean;

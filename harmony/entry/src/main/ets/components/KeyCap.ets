@@ -1,6 +1,7 @@
 import { KeyboardKey } from '../core/KeyboardModel';
 import { KeyboardOptions } from '../core/KeyboardOptions';
 import { KeyTouch } from '../core/KeyTouch';
+import { VariantPanel, variantPanel, variantIndex } from '../core/VariantPicker';
 import { KeyIcon } from './KeyIcon';
 
 @Component
@@ -11,16 +12,24 @@ export struct KeyCap {
     @Prop shiftActive: boolean = false;
     @Prop previewEdge: string = '';
     @Prop firstRow: boolean = false;
+    @Prop panelWidth: number = 360;
+    @Prop panelTop: number = 0;
+    @Prop panelHeight: number = 280;
     onKey: (value: string) => void = () => {};
     onHold: (key: KeyboardKey) => void = () => {};
     onPressedChange: (pressed: boolean) => void = () => {};
     @State pressed: boolean = false;
     @State preview: boolean = false;
+    @State variantRows: string[][] = [];
+    @State selectedAlternative: number = -1;
+    @State variantGeometry: VariantPanel = variantPanel(0, 0, 40, 360);
     private touch: KeyTouch = new KeyTouch();
     private holdTimer: number = -1;
     private repeatTimer: number = -1;
     private keyWidth: number = 40;
     private keyHeight: number = 44;
+    private keyLeft: number = 0;
+    private keyTop: number = 0;
     private lastTouch: number = 0;
 
     aboutToDisappear(): void {
@@ -39,6 +48,8 @@ export struct KeyCap {
         this.touch.cancel();
         this.setPressed(false);
         this.preview = false;
+        this.variantRows = [];
+        this.selectedAlternative = -1;
         this.lastTouch = Date.now();
     }
 
@@ -49,6 +60,15 @@ export struct KeyCap {
         this.preview = false;
         if (this.keyData.value === 'backspace') {
             this.repeatTimer = setInterval(() => this.onKey('backspace'), 65);
+        } else if (this.keyData.alternatives.length > 0) {
+            this.variantGeometry = variantPanel(this.keyData.alternatives.length, this.keyLeft, this.keyWidth, this.panelWidth,
+                this.keyTop - this.panelTop, this.panelHeight);
+            const rows: string[][] = [];
+            for (let index = 0; index < this.keyData.alternatives.length; index += this.variantGeometry.columns) {
+                rows.push(this.keyData.alternatives.slice(index, index + this.variantGeometry.columns));
+            }
+            this.variantRows = rows;
+            this.selectedAlternative = 0;
         } else {
             this.onHold(this.keyData);
         }
@@ -76,7 +96,10 @@ export struct KeyCap {
                 this.holdTimer = setTimeout(() => this.hold(), 380);
             }
         } else if (event.type === TouchType.Move && point !== undefined) {
-            if (this.keyData.value === ' ') {
+            if (this.variantRows.length > 0) {
+                this.selectedAlternative = variantIndex(point.x, point.y, this.keyHeight,
+                    this.keyData.alternatives.length, this.variantGeometry);
+            } else if (this.keyData.value === ' ') {
                 const steps = this.touch.moveSpace(point.x);
                 for (let step = 0; step < Math.min(Math.abs(steps), 12); step++) {
                     this.onKey(steps < 0 ? 'cursor_left' : 'cursor_right');
@@ -85,11 +108,17 @@ export struct KeyCap {
                 this.cancel();
             }
         } else if (event.type === TouchType.Up) {
+            const alternative = this.variantRows.length > 0 && this.selectedAlternative >= 0 ?
+                this.keyData.alternatives[this.selectedAlternative] : '';
             const tap = this.touch.release();
             this.stopTimers();
             this.setPressed(false);
             this.preview = false;
-            if (tap && this.keyData.value !== 'backspace') {
+            this.variantRows = [];
+            this.selectedAlternative = -1;
+            if (alternative.length > 0) {
+                this.onKey(alternative);
+            } else if (tap && this.keyData.value !== 'backspace') {
                 this.onKey(this.keyData.value);
             }
         } else if (event.type === TouchType.Cancel) {
@@ -156,6 +185,28 @@ export struct KeyCap {
                     }))
                     .hitTestBehavior(HitTestMode.None)
             }
+            if (this.variantRows.length > 0) {
+                Column() {
+                    ForEach(this.variantRows, (row: string[], rowIndex: number) => {
+                        Row() {
+                            ForEach(row, (alternative: string, columnIndex: number) => {
+                                Text(alternative).fontSize(23)
+                                    .fontColor(this.selectedAlternative === rowIndex * this.variantGeometry.columns + columnIndex ?
+                                        Color.White : $r('app.color.keyboard_preview_text'))
+                                    .textAlign(TextAlign.Center).maxLines(1)
+                                    .width(this.variantGeometry.cellWidth).height(40).borderRadius(7)
+                                    .backgroundColor(this.selectedAlternative === rowIndex * this.variantGeometry.columns + columnIndex ?
+                                        $r('sys.color.ohos_id_color_emphasize') : Color.Transparent)
+                            }, (alternative: string) => alternative)
+                        }.width('100%')
+                    }, (_row: string[], rowIndex: number) => String(rowIndex))
+                }.padding(4).width(this.variantGeometry.width).height(this.variantGeometry.height)
+                    .backgroundColor($r('app.color.keyboard_preview')).backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
+                    .borderRadius(10).border({ width: 0.5, color: $r('app.color.keyboard_key_edge') })
+                    .shadow({ radius: 5, color: $r('app.color.keyboard_shadow'), offsetY: 2 })
+                    .position({ x: this.variantGeometry.left, y: this.variantGeometry.top })
+                    .hitTestBehavior(HitTestMode.None)
+            }
         }
         .width('100%').height('100%')
         .clip(false)
@@ -170,6 +221,8 @@ export struct KeyCap {
         .onAreaChange((_old: Area, area: Area) => {
             this.keyWidth = Number(area.width);
             this.keyHeight = Number(area.height);
+            this.keyLeft = Number(area.globalPosition.x);
+            this.keyTop = Number(area.globalPosition.y);
         })
         .onTouch((event: TouchEvent) => this.handleTouch(event))
     }

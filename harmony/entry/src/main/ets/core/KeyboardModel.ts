@@ -44,10 +44,17 @@ export class KeyboardModel {
     letterKey(key: LayoutKey): KeyboardKey {
         const uppercase = this.shift !== 'off';
         const text = uppercase ? key.text.toUpperCase() : key.text;
+        const alternatives: string[] = [];
+        key.alternatives.forEach((alternative: string) => {
+            const value = uppercase ? alternative.toUpperCase() : alternative;
+            if (value !== text && !alternatives.includes(value)) {
+                alternatives.push(value);
+            }
+        });
         return {
             value: text,
             label: text,
-            alternatives: key.alternatives.map((alternative: string) => uppercase ? alternative.toUpperCase() : alternative),
+            alternatives: alternatives,
             weight: 1,
             icon: '',
             hint: ''

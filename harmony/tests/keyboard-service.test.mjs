@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks, stripTypeScriptTypes } from 'node:module';
+import { after, beforeEach, test } from 'node:test';
+import { KeyboardOptions } from '../entry/src/main/ets/core/KeyboardOptions.ts';
+
+const listeners = new Map();
+const storage = new Map();
+const launches = [];
+const switches = [];
+let panelHidden = 0;
+let rejectLaunch = false;
+let reloads = 0;
+const panel = {
+    resize: async () => {},
+    setUiContent: async () => {},
+    show: async () => {},
+    hide: async () => { panelHidden++; }
+};
+const engine = {
+    on: (type, listener) => listeners.set(type, listener),
+    off: type => listeners.delete(type),
+    createPanel: async () => panel,
+    destroyPanel: async () => {}
+};
+const settingsStore = {
+    options: new KeyboardOptions(),
+    language: 'ru',
+    open: async () => {},
+    reload: async () => { reloads++; },
+    saveLanguage: async language => { settingsStore.language = language; }
+};
+const context = {
+    abilityInfo: { bundleName: 'io.github.veynamer.heliboard' },
+    startAbility: async want => {
+        if (rejectLaunch) throw new Error('Cannot launch');
+        launches.push(want);
+    }
+};
+globalThis.heliboardServiceTest = {
+    inputMethodEngine: {
+        ENTER_KEY_TYPE_UNSPECIFIED: 0,
+        ENTER_KEY_TYPE_NEXT: 2,
+        getInputMethodAbility: () => engine,
+        PanelType: { SOFT_KEYBOARD: 0 },
+        PanelFlag: { FLG_FIXED: 0 }
+    },
+    inputMethod: { switchCurrentInputMethodSubtype: async target => { switches.push(target); return true; } },
+    display: {
+        on: () => {},
+        off: () => {},
+        getDefaultDisplaySync: () => ({ width: 1080, height: 2280, densityPixels: 3 })
+    },
+    settingsStore
+};
+globalThis.AppStorage = { setOrCreate: (key, value) => storage.set(key, value), get: key => storage.get(key) };
+const dataModule = source => 'data:text/javascript,' + encodeURIComponent(source);
+const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+        if (specifier.startsWith('@kit.')) {
+            return { url: dataModule('export const { inputMethodEngine, inputMethod, display } = globalThis.heliboardServiceTest;'), shortCircuit: true };
+        }
+        if (specifier.endsWith('/settings/SettingsStore')) {
+            return { url: dataModule('export const { settingsStore } = globalThis.heliboardServiceTest;'), shortCircuit: true };
+        }
+        return nextResolve(specifier, context);
+    },
+    load(url, context, nextLoad) {
+        if (url.endsWith('/inputmethod/KeyboardService.ets')) {
+            return { format: 'module', source: stripTypeScriptTypes(readFileSync(new URL(url), 'utf8')), shortCircuit: true };
+        }
+        return nextLoad(url, context);
+    }
+});
+const { keyboardService } = await import('../entry/src/main/ets/inputmethod/KeyboardService.ets');
+const settle = () => new Promise(resolve => setImmediate(resolve));
+beforeEach(async () => {
+    await keyboardService.stop();
+    storage.clear();
+    launches.length = 0;
+    switches.length = 0;
+    panelHidden = 0;
+    rejectLaunch = false;
+    reloads = 0;
+    settingsStore.options = new KeyboardOptions();
+    settingsStore.language = 'ru';
+    keyboardService.start(context);
+    await settle();
+});
+after(async () => {
+    await keyboardService.stop();
+    hook.deregister();
+    delete globalThis.heliboardServiceTest;
+    delete globalThis.AppStorage;
+});
+
+test('the language button changes layout, invalidates the UI and synchronizes the OS subtype', async () => {
+    const revision = storage.get('keyboardRevision');
+    keyboardService.press('language');
+    await settle();
+    assert.equal(keyboardService.model.language, 'en');
+    assert.equal(keyboardService.model.rows()[0][0].value, 'q');
+    assert.ok(storage.get('keyboardRevision') > revision);
+    assert.equal(switches.at(-1).id, 'heliboard_en');
+    keyboardService.press('language');
+    assert.equal(keyboardService.model.rows()[0][0].value, 'й');
+});
+
+test('the native language switch changes the same keyboard model and saves its language', async () => {
+    listeners.get('setSubtype')({ id: 'heliboard_en' });
+    await settle();
+    assert.equal(keyboardService.model.language, 'en');
+    assert.equal(settingsStore.language, 'en');
+    listeners.get('setSubtype')({ id: 'heliboard_ru_en' });
+    await settle();
+    assert.equal(keyboardService.model.language, 'ru');
+    assert.equal(settingsStore.language, 'ru');
+});
+
+test('settings open the standalone entry ability with a settings route and hide the IME', async () => {
+    keyboardService.openSettings();
+    await settle();
+    assert.deepEqual(launches, [{
+        bundleName: 'io.github.veynamer.heliboard', moduleName: 'entry', abilityName: 'EntryAbility',
+        parameters: { 'heliboard.openSettings': true }
+    }]);
+    assert.equal(panelHidden, 1);
+});
+
+test('a failed settings launch leaves the keyboard open and reports the failure', async () => {
+    rejectLaunch = true;
+    keyboardService.openSettings();
+    await settle();
+    assert.equal(panelHidden, 0);
+    assert.match(storage.get('keyboardError'), /настроек/);
+});
+
+test('returning to an editor applies options changed in the standalone settings', async () => {
+    settingsStore.options.numberRow = true;
+    listeners.get('inputStart')({ hide: async () => {} }, { getEditorAttribute: async () => ({ inputPattern: -1, enterKeyType: 2 }) });
+    await settle();
+    assert.equal(reloads, 1);
+    assert.equal(keyboardService.model.numberRow, true);
+    assert.equal(keyboardService.model.rows()[0].map(key => key.value).join(''), '1234567890');
+});
