@@ -7,13 +7,25 @@ import { KeyboardOptions } from '../entry/src/main/ets/core/KeyboardOptions.ts';
 const values = new Map();
 let rejectFlush = false;
 let flushes = 0;
+let cached;
 globalThis.heliboardPreferencesTest = {
     preferences: {
-        getPreferences: async () => ({
-            getSync: (key, fallback) => values.has(key) ? values.get(key) : fallback,
-            putSync: (key, value) => values.set(key, value),
-            flush: async () => { flushes++; if (rejectFlush) throw new Error('Storage failure'); }
-        })
+        removePreferencesFromCache: async () => { cached = undefined; },
+        getPreferences: async () => {
+            if (!cached) {
+                const snapshot = new Map(values);
+                cached = {
+                    getSync: (key, fallback) => snapshot.has(key) ? snapshot.get(key) : fallback,
+                    putSync: (key, value) => snapshot.set(key, value),
+                    flush: async () => {
+                        flushes++;
+                        if (rejectFlush) throw new Error('Storage failure');
+                        for (const [key, value] of snapshot) values.set(key, value);
+                    }
+                };
+            }
+            return cached;
+        }
     },
     common: {}
 };
@@ -108,4 +120,13 @@ test('invalid numeric preferences cannot produce invalid keyboard geometry or ti
 test('write failures reject instead of claiming settings were saved', async () => {
     rejectFlush = true;
     await assert.rejects(settingsStore.save(new KeyboardOptions()), /Storage failure/);
+});
+
+test('returning from another process refreshes persisted settings instead of reusing the native cache', async () => {
+    assert.equal(settingsStore.options.numberRow, false);
+    values.set('numberRow', true);
+    values.set('longPressDelay', 900);
+    await settingsStore.reload({});
+    assert.equal(settingsStore.options.numberRow, true);
+    assert.equal(settingsStore.options.longPressDelay, 900);
 });

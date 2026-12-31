@@ -48,6 +48,10 @@ KeyboardService.openSettings, строка 229. Контекст IME на дан
 синхронного отказа startAbility. Проверка нового HAP на телефоне обязательна.
 
 Структура разделов основана на settings/screens/MainSettingsScreen.kt.
+Перед возвращением в редактор Preferences перечитываются с диска с удалением
+нативного кеша: UIAbility и :inputMethod имеют разные процессы и кеши.
+Тест SettingsStore использует отдельные снимки кеша и сохраняемого файла,
+чтобы простая подмена Map не скрывала эту проблему.
 PreferencesScreen.kt сопоставляется с numberRow (PREF_SHOW_NUMBER_ROW),
 showHints (PREF_SHOW_HINTS) и keyPreview (PREF_POPUP_ON). AppearanceScreen.kt
 соответствуют высота и fontScale (PREF_FONT_SCALE); AdvancedScreen.kt —

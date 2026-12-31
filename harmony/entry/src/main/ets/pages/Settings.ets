@@ -4,6 +4,8 @@ import { SettingsPanel } from '../components/SettingsPanel';
 @Component
 struct Settings {
     build() {
-        SettingsPanel()
+        Column() {
+            SettingsPanel()
+        }.width('100%').height('100%')
     }
 }

@@ -8,6 +8,7 @@ class SettingsStore {
     interfaceLanguage: string = 'default';
     private storage: preferences.Preferences | undefined = undefined;
     private opening: Promise<void> | undefined = undefined;
+    private refreshing: Promise<void> = Promise.resolve();
 
     open(context: common.Context): Promise<void> {
         if (this.opening === undefined) {
@@ -25,8 +26,14 @@ class SettingsStore {
     }
 
     async reload(context: common.Context): Promise<void> {
-        await this.open(context);
-        this.read();
+        const refresh = this.refreshing.then(async () => {
+            await this.open(context);
+            this.storage = undefined;
+            await preferences.removePreferencesFromCache(context, 'heliboard_settings');
+            await this.load(context);
+        });
+        this.refreshing = refresh.catch(() => {});
+        await refresh;
     }
 
     private read(): void {
@@ -48,6 +55,7 @@ class SettingsStore {
     }
 
     async saveInterfaceLanguage(language: string): Promise<void> {
+        await this.refreshing;
         if (this.storage !== undefined) {
             this.storage.putSync('interfaceLanguage', language);
             await this.storage.flush();
@@ -56,6 +64,7 @@ class SettingsStore {
     }
 
     async saveLanguage(language: string): Promise<void> {
+        await this.refreshing;
         this.language = language;
         if (this.storage !== undefined) {
             this.storage.putSync('language', language);
@@ -65,6 +74,7 @@ class SettingsStore {
 
     async save(options: KeyboardOptions): Promise<void> {
         options = options.normalized();
+        await this.refreshing;
         this.options = options.copy();
         if (this.storage !== undefined) {
             this.storage.putSync('numberRow', options.numberRow);

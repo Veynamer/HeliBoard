@@ -33,6 +33,11 @@ export struct KeyCap {
             $r('app.color.keyboard_on_shift') : $r('app.color.keyboard_text');
     }
 
+    private accessibleLabel(): string {
+        return this.keyData.value === 'backspace' ? this.getUIContext().getHostContext()!
+            .resourceManager.getStringSync($r('app.string.delete_key').id) : this.keyData.label;
+    }
+
     build() {
         Stack({ alignContent: Alignment.Center }) {
             Stack({ alignContent: Alignment.Center }) {
@@ -53,8 +58,7 @@ export struct KeyCap {
                 .backgroundColor(this.keyBackgroundColor())
                 .animation({ duration: this.options.animations ? 65 : 0, curve: Curve.EaseOut })
         }.width('100%').height('100%').padding({ left: 2.5, right: 2.5, top: 4, bottom: 4 })
-            .focusable(false).accessibilityText(this.keyData.value === 'backspace' ?
-                $r('app.string.delete_key') : this.keyData.label).accessibilityLevel('yes')
+            .focusable(false).accessibilityText(this.accessibleLabel()).accessibilityLevel('yes')
             .onClick(() => this.onActivate(this.keyData.value))
     }
 }
