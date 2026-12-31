@@ -12,8 +12,11 @@ export struct EmojiPanel {
             Scroll() {
                 Row({ space: 5 }) {
                     ForEach(EMOJI_CATEGORIES, (category: EmojiCategory) => {
-                        Button(category.icon, { type: ButtonType.Normal })
-                            .width(39).height(33).fontSize(23).borderRadius(12)
+                        Button({ type: ButtonType.Normal }) {
+                            Text(category.icon).fontSize(23).fontColor($r('app.color.text_primary'))
+                                .maxLines(1).textAlign(TextAlign.Center).width('100%').height('100%')
+                        }
+                            .width(39).height(36).padding(0).flexShrink(0).borderRadius(12)
                             .backgroundColor(this.category === category.id ? $r('app.color.key_control') : Color.Transparent)
                             .accessibilityText(category.label)
                             .focusable(false)
@@ -23,11 +26,12 @@ export struct EmojiPanel {
                             })
                     }, (category: EmojiCategory) => category.id)
                 }
-            }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).width('100%').height(35)
+            }.scrollable(ScrollDirection.Horizontal).scrollBar(BarState.Off).width('100%').height(38)
             Grid() {
                 ForEach(this.entries, (entry: EmojiEntry) => {
                     GridItem() {
-                        Text(entry.text).fontSize(27).width('100%').height(42).textAlign(TextAlign.Center)
+                        Text(entry.text).fontSize(27).fontColor($r('app.color.text_primary'))
+                            .maxLines(1).width('100%').height(42).textAlign(TextAlign.Center)
                             .borderRadius(9)
                             .gesture(GestureGroup(GestureMode.Exclusive,
                                 LongPressGesture().onAction(() => {

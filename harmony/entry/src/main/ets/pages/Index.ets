@@ -83,7 +83,7 @@ struct Index {
                         Text('Настройки и выбранный язык сохраняются. Содержимое полей и история буфера не сохраняются. ' +
                             'В полях пароля предпросмотр букв отключён.')
                             .fontSize(13).fontColor($r('app.color.text_secondary')).width('100%')
-                        Text('HeliBoard Harmony 0.2.0 · GPL v3\nСловари, автокоррекция и свайп пока не перенесены.')
+                        Text('HeliBoard Harmony 0.2.1 · GPL v3\nСловари, автокоррекция и свайп пока не перенесены.')
                             .fontSize(12).fontColor($r('app.color.text_secondary')).width('100%')
                     }.padding(20).width('100%').borderRadius(24).backgroundColor($r('app.color.surface'))
                     if (this.status.length > 0) {

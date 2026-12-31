@@ -10,6 +10,7 @@ export struct KeyCap {
     @Prop sensitive: boolean = true;
     onKey: (value: string) => void = () => {};
     onHold: (key: KeyboardKey) => void = () => {};
+    onPressedChange: (pressed: boolean) => void = () => {};
     @State pressed: boolean = false;
     @State preview: boolean = false;
     private touch: KeyTouch = new KeyTouch();
@@ -33,7 +34,7 @@ export struct KeyCap {
     private cancel(): void {
         this.stopTimers();
         this.touch.cancel();
-        this.pressed = false;
+        this.setPressed(false);
         this.preview = false;
         this.lastTouch = Date.now();
     }
@@ -50,13 +51,20 @@ export struct KeyCap {
         }
     }
 
+    private setPressed(pressed: boolean): void {
+        if (this.pressed !== pressed) {
+            this.pressed = pressed;
+            this.onPressedChange(pressed);
+        }
+    }
+
     private handleTouch(event: TouchEvent): void {
         const point = event.changedTouches[0];
         this.lastTouch = Date.now();
         if (event.type === TouchType.Down && point !== undefined) {
             this.stopTimers();
             this.touch.begin(point.x);
-            this.pressed = true;
+            this.setPressed(true);
             this.preview = this.options.keyPreview && !this.sensitive && this.keyData.value.length === 1 && this.keyData.value !== ' ';
             if (this.keyData.value === 'backspace') {
                 this.onKey('backspace');
@@ -76,7 +84,7 @@ export struct KeyCap {
         } else if (event.type === TouchType.Up) {
             const tap = this.touch.release();
             this.stopTimers();
-            this.pressed = false;
+            this.setPressed(false);
             this.preview = false;
             if (tap && this.keyData.value !== 'backspace') {
                 this.onKey(this.keyData.value);
@@ -139,6 +147,7 @@ export struct KeyCap {
             }
         }
         .width('100%').height('100%')
+        .clip(false)
         .focusable(false)
         .accessibilityText(this.keyData.label)
         .accessibilityLevel('yes')

@@ -18,12 +18,14 @@ struct Keyboard {
     @State alternatives: string[] = [];
     @State options: KeyboardOptions = new KeyboardOptions();
     @State mode: string = 'keys';
+    @State activeKeyId: string = '';
 
     aboutToAppear(): void {
         this.refresh();
     }
 
     private resetPanel(): void {
+        this.activeKeyId = '';
         this.mode = 'keys';
         this.alternatives = [];
     }
@@ -39,8 +41,18 @@ struct Keyboard {
     }
 
     private showMode(mode: string): void {
+        this.activeKeyId = '';
         this.mode = this.mode === mode ? 'keys' : mode;
         this.alternatives = [];
+    }
+
+    private updatePressedKey(rowIndex: number, keyIndex: number, pressed: boolean): void {
+        const keyId = rowIndex + ':' + keyIndex;
+        if (pressed) {
+            this.activeKeyId = keyId;
+        } else if (this.activeKeyId === keyId) {
+            this.activeKeyId = '';
+        }
     }
 
     @Builder
@@ -123,6 +135,7 @@ struct Keyboard {
                         }
                         ForEach(row, (key: KeyboardKey, keyIndex: number) => {
                             KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
+                                onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed),
                                 onKey: (value: string) => this.press(value),
                                 onHold: (held: KeyboardKey) => {
                                     if (held.value === 'shift') {
@@ -131,13 +144,15 @@ struct Keyboard {
                                         this.alternatives = held.alternatives;
                                     }
                                 } })
-                                .layoutWeight(key.weight).height('100%').zIndex(30 - keyIndex)
+                                .layoutWeight(key.weight).height('100%')
+                                .zIndex(this.activeKeyId === rowIndex + ':' + keyIndex ? 1 : 0)
                         }, (_key: KeyboardKey, keyIndex: number) => String(keyIndex))
                         if (keyboardService.model.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
                             keyboardService.model.layer === 'letters') {
                             Blank().layoutWeight(0.45)
                         }
-                    }.width('100%').layoutWeight(1).zIndex(10 - rowIndex)
+                    }.width('100%').layoutWeight(1).clip(false)
+                        .zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)
                 }, (_row: KeyboardKey[], index: number) => this.session + ':' + index)
             }
         }

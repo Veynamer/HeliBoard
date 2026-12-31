@@ -4,6 +4,25 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('emoji category buttons give their text the full button area without shrinking', async () => {
+    const source = await readFile(new URL('../entry/src/main/ets/components/EmojiPanel.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes('Text(category.icon)'));
+    assert.ok(source.includes('.padding(0).flexShrink(0)'));
+    assert.ok(!source.includes('Button(category.icon'));
+});
+
+test('pressed keys and their rows are layered above neighboring keys instead of using fixed row order', async () => {
+    const page = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+    const key = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
+    assert.ok(page.includes('onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed)'));
+    assert.ok(page.includes(".zIndex(this.activeKeyId === rowIndex + ':' + keyIndex ? 1 : 0)"));
+    assert.ok(page.includes(".zIndex(this.activeKeyId.startsWith(rowIndex + ':') ? 1 : 0)"));
+    assert.ok(!page.includes('zIndex(10 - rowIndex)'));
+    assert.ok(!page.includes('zIndex(30 - keyIndex)'));
+    assert.equal(key.split('this.setPressed(false)').length - 1, 2);
+    assert.ok(key.includes('this.setPressed(true)'));
+});
+
 test('custom components do not redeclare the ArkUI members that broke compilation', async () => {
     const directory = new URL('../entry/src/main/ets/components/', import.meta.url);
     const files = (await readdir(directory)).filter(file => file.endsWith('.ets'));
