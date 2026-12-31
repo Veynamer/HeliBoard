@@ -8,6 +8,8 @@ export struct KeyCap {
     @Prop keyData: KeyboardKey;
     @Prop options: KeyboardOptions = new KeyboardOptions();
     @Prop sensitive: boolean = true;
+    @Prop shiftActive: boolean = false;
+    @Prop previewEdge: string = '';
     onKey: (value: string) => void = () => {};
     onHold: (key: KeyboardKey) => void = () => {};
     onPressedChange: (pressed: boolean) => void = () => {};
@@ -96,53 +98,61 @@ export struct KeyCap {
 
     private keyBackgroundColor(): ResourceColor {
         if (this.pressed) {
-            return $r('app.color.key_pressed');
+            return $r('app.color.keyboard_pressed');
         }
-        if (this.keyData.value === 'enter' || (this.keyData.value === 'shift' && this.keyData.icon === 'caps')) {
-            return $r('app.color.accent');
+        if (this.keyData.value === 'enter') {
+            return $r('app.color.keyboard_action');
+        }
+        if (this.keyData.value === 'shift' && this.shiftActive) {
+            return $r('app.color.keyboard_shift');
         }
         return this.keyData.icon.length > 0 || this.keyData.value === 'symbols' || this.keyData.value === 'more' ?
-            $r('app.color.key_control') : $r('app.color.key_background');
+            $r('app.color.keyboard_control') : $r('app.color.keyboard_key');
     }
 
     private foreground(): ResourceColor {
-        return this.keyData.value === 'enter' || this.keyData.icon === 'caps' ? $r('app.color.on_accent') : $r('app.color.text_primary');
+        if (this.keyData.value === 'enter') {
+            return $r('app.color.keyboard_on_action');
+        }
+        return this.keyData.value === 'shift' && this.shiftActive ?
+            $r('app.color.keyboard_on_shift') : $r('app.color.keyboard_text');
     }
 
     build() {
         Stack({ alignContent: Alignment.Center }) {
             Stack({ alignContent: Alignment.Center }) {
                 if (this.keyData.icon.length > 0) {
-                    KeyIcon({ name: this.keyData.icon, tint: this.foreground() })
+                    KeyIcon({ name: this.keyData.icon, iconSize: 22, tint: this.foreground() })
                 } else {
                     Text(this.keyData.label)
-                        .fontSize(this.keyData.value === ' ' ? 13 : this.keyData.label.length > 1 ? 14 : 23)
+                        .fontSize(this.keyData.value === ' ' ? 15 : this.keyData.label.length > 1 ? 15 : 24)
                         .fontWeight(this.keyData.value === ' ' ? FontWeight.Medium : FontWeight.Regular)
                         .fontColor(this.foreground())
                         .maxLines(1)
                 }
-                if (this.keyData.hint.length > 0) {
-                    Text(this.keyData.hint).fontSize(9).fontColor($r('app.color.text_secondary'))
-                        .position({ right: 5, top: 3 })
-                }
             }
             .width('100%').height('100%')
             .backgroundColor(this.keyBackgroundColor())
-            .borderRadius(this.keyData.value === ' ' ? 16 : 9)
-            .scale({ x: this.pressed ? 0.94 : 1, y: this.pressed ? 0.95 : 1 })
-            .animation({ duration: this.options.animations ? 85 : 0, curve: Curve.EaseOut })
-            if (this.keyData.value.length === 1 && this.keyData.value !== ' ') {
+            .borderRadius(7)
+            .border({ width: { top: 0.5 }, color: $r('app.color.keyboard_key_edge') })
+            .shadow({ radius: 0, color: $r('app.color.keyboard_shadow'), offsetY: 1 })
+            .scale({ x: this.pressed ? 0.98 : 1, y: this.pressed ? 0.98 : 1 })
+            .animation({ duration: this.options.animations ? 65 : 0, curve: Curve.EaseOut })
+            if (this.preview) {
                 Text(this.keyData.label)
-                    .fontSize(30).fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.on_accent'))
-                    .width(48).height(57)
-                    .backgroundColor($r('app.color.accent'))
-                    .borderRadius(13)
-                    .shadow({ radius: 8, color: '#25000000', offsetY: 3 })
-                    .position({ x: '50%', y: -48 }).translate({ x: -24 })
-                    .opacity(this.preview ? 1 : 0)
-                    .scale({ x: this.preview ? 1 : 0.8, y: this.preview ? 1 : 0.8 })
-                    .animation({ duration: this.options.animations ? 75 : 0, curve: Curve.EaseOut })
+                    .fontSize(32).fontWeight(FontWeight.Regular).textAlign(TextAlign.Center)
+                    .fontColor($r('app.color.keyboard_preview_text'))
+                    .width(52).height(60)
+                    .backgroundColor($r('app.color.keyboard_preview'))
+                    .backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
+                    .borderRadius(10)
+                    .border({ width: 0.5, color: $r('app.color.keyboard_key_edge') })
+                    .shadow({ radius: 5, color: $r('app.color.keyboard_shadow'), offsetY: 2 })
+                    .position({ x: this.previewEdge === 'start' ? 0 : this.previewEdge === 'end' ? '100%' : '50%', y: -54 })
+                    .translate({ x: this.previewEdge === 'start' ? 0 : this.previewEdge === 'end' ? -52 : -26 })
+                    .transition(TransitionEffect.OPACITY.animation({
+                        duration: this.options.animations ? 60 : 0, curve: Curve.EaseOut
+                    }))
                     .hitTestBehavior(HitTestMode.None)
             }
         }

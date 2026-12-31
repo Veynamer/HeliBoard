@@ -13,11 +13,11 @@ export struct EmojiPanel {
                 Row({ space: 5 }) {
                     ForEach(EMOJI_CATEGORIES, (category: EmojiCategory) => {
                         Button({ type: ButtonType.Normal }) {
-                            Text(category.icon).fontSize(23).fontColor($r('app.color.text_primary'))
+                            Text(category.icon).fontSize(23).fontColor($r('app.color.keyboard_text'))
                                 .maxLines(1).textAlign(TextAlign.Center).width('100%').height('100%')
                         }
                             .width(39).height(36).padding(0).flexShrink(0).borderRadius(12)
-                            .backgroundColor(this.category === category.id ? $r('app.color.key_control') : Color.Transparent)
+                            .backgroundColor(this.category === category.id ? $r('app.color.keyboard_control') : Color.Transparent)
                             .accessibilityText(category.label)
                             .focusable(false)
                             .onClick(() => {
@@ -30,7 +30,7 @@ export struct EmojiPanel {
             Grid() {
                 ForEach(this.entries, (entry: EmojiEntry) => {
                     GridItem() {
-                        Text(entry.text).fontSize(27).fontColor($r('app.color.text_primary'))
+                        Text(entry.text).fontSize(27).fontColor($r('app.color.keyboard_text'))
                             .maxLines(1).width('100%').height(42).textAlign(TextAlign.Center)
                             .borderRadius(9)
                             .gesture(GestureGroup(GestureMode.Exclusive,

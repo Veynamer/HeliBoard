@@ -88,7 +88,7 @@ export class KeyboardModel {
             rows.unshift(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((value: string) => this.key(value)));
         }
         rows.push([
-            this.key('symbols', this.layer === 'letters' ? '?123' : 'АБВ', 1.45),
+            this.key('symbols', this.layer === 'letters' ? '123' : this.language === 'ru' ? 'АБВ' : 'ABC', 1.45),
             this.key('language', 'Сменить язык', 1, 'globe'),
             this.key(' ', this.layout().label, 4.4),
             this.key('.', '.'),

@@ -56,3 +56,20 @@ test('upstream emoji are imported with categories, skin tones and intact ZWJ seq
         { text: '👩‍💻', variants: ['👩🏻‍💻'] }, { text: '🇷🇺', variants: [] }
     ]);
 });
+
+test('compact keyboard geometry tracks phone width without stretching on tablets', () => {
+    const options = new KeyboardOptions();
+    const narrow = keyboardHeight(960, 2100, 3, options) / 3;
+    const phone = keyboardHeight(1170, 2532, 3, options) / 3;
+    const tablet = keyboardHeight(2400, 3200, 2, options) / 2;
+    assert.ok(narrow < phone);
+    assert.ok(phone >= 240 && phone <= 265);
+    assert.ok(tablet <= 265);
+    assert.ok(keyboardHeight(2532, 1170, 3, options) / 3 < narrow);
+    const small = options.copy();
+    small.height = 0.85;
+    const large = options.copy();
+    large.height = 1.25;
+    assert.ok(keyboardHeight(1170, 2532, 3, small) < phone * 3);
+    assert.ok(keyboardHeight(1170, 2532, 3, large) > phone * 3);
+});

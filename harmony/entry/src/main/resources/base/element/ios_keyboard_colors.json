@@ -1,0 +1,19 @@
+{
+    "color": [
+        { "name": "keyboard_background", "value": "#D4D7DD" },
+        { "name": "keyboard_key", "value": "#FFFFFF" },
+        { "name": "keyboard_control", "value": "#ADB3BE" },
+        { "name": "keyboard_pressed", "value": "#B8BEC8" },
+        { "name": "keyboard_text", "value": "#111114" },
+        { "name": "keyboard_secondary", "value": "#555A64" },
+        { "name": "keyboard_action", "value": "#007AFF" },
+        { "name": "keyboard_on_action", "value": "#FFFFFF" },
+        { "name": "keyboard_shift", "value": "#FFFFFF" },
+        { "name": "keyboard_on_shift", "value": "#111114" },
+        { "name": "keyboard_toolbar", "value": "#50FFFFFF" },
+        { "name": "keyboard_preview", "value": "#DEFFFFFF" },
+        { "name": "keyboard_preview_text", "value": "#111114" },
+        { "name": "keyboard_key_edge", "value": "#70FFFFFF" },
+        { "name": "keyboard_shadow", "value": "#40000000" }
+    ]
+}

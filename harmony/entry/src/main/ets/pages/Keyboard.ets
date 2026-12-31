@@ -58,8 +58,8 @@ struct Keyboard {
     @Builder
     toolbarButton(icon: string, label: string, action: () => void, selected: boolean = false) {
         Button({ type: ButtonType.Circle }) {
-            KeyIcon({ name: icon, iconSize: 21, tint: selected ? $r('app.color.accent') : $r('app.color.text_secondary') })
-        }.width(36).height(34).backgroundColor(selected ? $r('app.color.key_control') : Color.Transparent)
+            KeyIcon({ name: icon, iconSize: 19, tint: $r('app.color.keyboard_text') })
+        }.width(32).height(30).backgroundColor(selected ? $r('app.color.keyboard_control') : Color.Transparent)
             .padding(6).focusable(false).accessibilityText(label).onClick(action)
     }
 
@@ -67,23 +67,23 @@ struct Keyboard {
     editAction(icon: string, label: string, command: string, enabled: boolean = true) {
         Button({ type: ButtonType.Normal }) {
             Column({ space: 6 }) {
-                KeyIcon({ name: icon })
-                Text(label).fontSize(12).fontColor($r('app.color.text_primary'))
+                KeyIcon({ name: icon, tint: $r('app.color.keyboard_text') })
+                Text(label).fontSize(12).fontColor($r('app.color.keyboard_text'))
             }.width('100%').padding(12)
-        }.layoutWeight(1).borderRadius(16).backgroundColor($r('app.color.key_background'))
+        }.layoutWeight(1).borderRadius(10).backgroundColor($r('app.color.keyboard_key'))
             .enabled(enabled).focusable(false).onClick(() => this.press(command))
     }
 
     build() {
-        Column({ space: 7 }) {
+        Column({ space: 10 }) {
             Row({ space: 3 }) {
                 if (this.alternatives.length > 0) {
                     Scroll() {
                         Row({ space: 5 }) {
                             ForEach(this.alternatives, (alternative: string) => {
                                 Button(alternative, { type: ButtonType.Normal })
-                                    .fontSize(23).fontColor($r('app.color.text_primary'))
-                                    .backgroundColor($r('app.color.key_background')).borderRadius(10)
+                                    .fontSize(23).fontColor($r('app.color.keyboard_text'))
+                                    .backgroundColor($r('app.color.keyboard_key')).borderRadius(8)
                                     .height(34).constraintSize({ minWidth: 40 }).padding({ left: 10, right: 10 })
                                     .focusable(false).onClick(() => this.press(alternative))
                             })
@@ -95,20 +95,21 @@ struct Keyboard {
                     this.toolbarButton('edit', 'Редактирование', () => this.showMode('edit'), this.mode === 'edit')
                     this.toolbarButton('settings', 'Настройки', () => this.showMode('settings'), this.mode === 'settings')
                     Blank()
-                    Text(this.error.length > 0 ? 'Ошибка ввода' : this.mode === 'settings' ? 'Настройки' : 'RU · EN')
-                        .fontSize(11).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_secondary'))
+                    Text(this.error.length > 0 ? 'Ошибка ввода' : this.mode === 'settings' ? 'Настройки' :
+                        keyboardService.model.language === 'ru' ? 'Русский' : 'English')
+                        .fontSize(12).fontColor($r('app.color.keyboard_secondary'))
                     this.toolbarButton('down', 'Скрыть клавиатуру', () => this.press('hide'))
                 }
-            }.height(36).width('100%').zIndex(0)
+            }.height(32).width('100%').padding({ left: 4, right: 4 })
+                .backgroundColor($r('app.color.keyboard_toolbar')).backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
+                .borderRadius(16).border({ width: 0.5, color: $r('app.color.keyboard_key_edge') }).zIndex(0)
             if (this.mode === 'emoji') {
                 EmojiPanel({ onInsert: (text: string) => this.press(text),
                     onVariants: (variants: string[]) => { this.alternatives = variants; } }).layoutWeight(1)
             } else if (this.mode === 'settings') {
-                Scroll() {
-                    SettingsPanel({ options: this.options, onChange: (options: KeyboardOptions) => {
-                        keyboardService.updateOptions(options);
-                    } })
-                }.layoutWeight(1).scrollBar(BarState.Auto).borderRadius(16).backgroundColor($r('app.color.surface'))
+                SettingsPanel({ options: this.options, onChange: (options: KeyboardOptions) => {
+                    keyboardService.updateOptions(options);
+                } }).layoutWeight(1)
             } else if (this.mode === 'edit') {
                 Column({ space: 8 }) {
                     Row({ space: 8 }) {
@@ -124,17 +125,19 @@ struct Keyboard {
                         this.editAction('right', 'Вправо', 'cursor_right')
                     }
                     Text('Проведите по пробелу для перемещения курсора')
-                        .fontSize(12).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center).layoutWeight(1)
+                        .fontSize(12).fontColor($r('app.color.keyboard_secondary')).textAlign(TextAlign.Center).layoutWeight(1)
                 }.layoutWeight(1)
             } else {
                 ForEach(this.rows, (row: KeyboardKey[], rowIndex: number) => {
-                    Row({ space: 5 }) {
+                    Row({ space: 6 }) {
                         if (keyboardService.model.language === 'en' && rowIndex === (this.options.numberRow ? 2 : 1) &&
                             keyboardService.model.layer === 'letters') {
                             Blank().layoutWeight(0.45)
                         }
                         ForEach(row, (key: KeyboardKey, keyIndex: number) => {
                             KeyCap({ keyData: key, options: this.options, sensitive: this.sensitive,
+                                shiftActive: keyboardService.model.shift !== 'off',
+                                previewEdge: keyIndex === 0 ? 'start' : keyIndex === row.length - 1 ? 'end' : '',
                                 onPressedChange: (pressed: boolean) => this.updatePressedKey(rowIndex, keyIndex, pressed),
                                 onKey: (value: string) => this.press(value),
                                 onHold: (held: KeyboardKey) => {
@@ -156,7 +159,7 @@ struct Keyboard {
                 }, (_row: KeyboardKey[], index: number) => this.session + ':' + index)
             }
         }
-        .padding({ top: 2, left: 5, right: 5, bottom: 8 })
-        .width('100%').height('100%').backgroundColor($r('app.color.panel_background'))
+        .padding({ top: 6, left: 4, right: 4, bottom: 8 })
+        .width('100%').height('100%').backgroundColor($r('app.color.keyboard_background'))
     }
 }

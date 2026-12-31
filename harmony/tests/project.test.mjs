@@ -4,6 +4,38 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('keyboard themes stay separate from native Harmony settings', async () => {
+    const light = await readJson('entry/src/main/resources/base/element/ios_keyboard_colors.json');
+    const dark = await readJson('entry/src/main/resources/dark/element/ios_keyboard_colors.json');
+    assert.deepEqual(light.color.map(color => color.name).sort(), dark.color.map(color => color.name).sort());
+    for (const theme of [light, dark]) {
+        assert.equal(new Set(theme.color.map(color => color.name)).size, theme.color.length);
+        for (const color of theme.color) {
+            assert.ok(color.name.startsWith('keyboard_'));
+            assert.match(color.value, /^#[0-9A-F]{6}([0-9A-F]{2})?$/);
+        }
+    }
+    const settings = await readFile(new URL('../entry/src/main/ets/components/SettingsPanel.ets', import.meta.url), 'utf8');
+    assert.ok(settings.includes('ListItemGroupStyle.CARD'));
+    assert.ok(settings.includes('ListItemStyle.CARD'));
+    assert.ok(settings.includes('ToggleType.Switch'));
+    assert.ok(settings.includes('Slider('));
+    assert.ok(settings.includes('sys.color.ohos_id_color_text_primary'));
+    assert.ok(!settings.includes('app.color.keyboard_'));
+});
+
+test('only a visible key preview creates a blur layer, with centered text', async () => {
+    const key = await readFile(new URL('../entry/src/main/ets/components/KeyCap.ets', import.meta.url), 'utf8');
+    const page = await readFile(new URL('../entry/src/main/ets/pages/Keyboard.ets', import.meta.url), 'utf8');
+    const preview = key.slice(key.indexOf('if (this.preview)'));
+    assert.ok(preview.includes('TextAlign.Center'));
+    assert.ok(preview.includes('backgroundBlurStyle(BlurStyle.COMPONENT_THIN)'));
+    assert.equal(key.split('backgroundBlurStyle(').length - 1, 1);
+    assert.equal(page.split('backgroundBlurStyle(').length - 1, 1);
+    assert.ok(key.includes("this.previewEdge === 'start' ? 0"));
+    assert.ok(key.includes("this.previewEdge === 'end' ? -52 : -26"));
+});
+
 test('emoji category buttons give their text the full button area without shrinking', async () => {
     const source = await readFile(new URL('../entry/src/main/ets/components/EmojiPanel.ets', import.meta.url), 'utf8');
     assert.ok(source.includes('Text(category.icon)'));

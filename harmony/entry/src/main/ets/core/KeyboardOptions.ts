@@ -17,8 +17,9 @@ export class KeyboardOptions {
 export function keyboardHeight(width: number, height: number, density: number, options: KeyboardOptions): number {
     const safeDensity = Math.max(1, density);
     const landscape = width > height;
-    const base = landscape ? 210 : 266;
-    const numberRow = options.numberRow ? 38 : 0;
+    const rowHeight = landscape ? 32 : Math.max(36, Math.min(44, width / safeDensity * 0.112));
+    const rows = options.numberRow ? 5 : 4;
+    const base = 46 + rows * (rowHeight + 10);
     const scale = Math.max(0.85, Math.min(1.25, options.height));
-    return Math.round(Math.min((base + numberRow) * scale * safeDensity, height * (landscape ? 0.65 : 0.48)));
+    return Math.round(Math.min(base * scale * safeDensity, height * (landscape ? 0.65 : 0.44)));
 }
