@@ -21,9 +21,10 @@ export class KeyboardModel {
     shift: string = 'off';
     enterLabel: string = '↵';
     numberRow: boolean = false;
+    showHints: boolean = true;
 
     viewToken(): string {
-        return this.language + ':' + this.layer + ':' + this.shift + ':' + this.enterLabel + ':' + this.numberRow;
+        return this.language + ':' + this.layer + ':' + this.shift + ':' + this.enterLabel + ':' + this.numberRow + ':' + this.showHints;
     }
 
     reset(numeric: boolean = false): void {
@@ -67,8 +68,9 @@ export class KeyboardModel {
             rows = this.layout().rows.map((row: LayoutKey[]) => row.map((key: LayoutKey) => this.letterKey(key)));
             rows[0].forEach((key: KeyboardKey, index: number) => {
                 if (!this.numberRow && index < 10) {
-                    key.hint = String((index + 1) % 10);
-                    key.alternatives.push(key.hint);
+                    const digit = String((index + 1) % 10);
+                    key.hint = this.showHints ? digit : '';
+                    key.alternatives.push(digit);
                 }
             });
             rows[2].unshift(this.key('shift', this.shift === 'locked' ? 'Caps Lock' : 'Shift', 1.35,

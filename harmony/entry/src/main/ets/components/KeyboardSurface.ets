@@ -7,7 +7,7 @@ import { KeyCap } from './KeyCap';
 
 @Component
 export struct KeyboardSurface {
-    @Prop options: KeyboardOptions = new KeyboardOptions();
+    @Prop @Watch('applyOptions') options: KeyboardOptions = new KeyboardOptions();
     @Prop @Watch('resetContext') inputContext: string = '';
     @Prop @Watch('updateLayout') layoutToken: string = '';
     @Prop @Watch('updateLayout') staggerRow: number = -1;
@@ -33,6 +33,7 @@ export struct KeyboardSurface {
     private lastTouch: number = 0;
 
     aboutToAppear(): void {
+        this.applyOptions();
         this.controller.onKey = (value: string) => this.dispatch(value);
         this.controller.onHoldShift = () => {
             this.onHoldShift();
@@ -42,6 +43,12 @@ export struct KeyboardSurface {
 
     aboutToDisappear(): void {
         this.resetContext();
+    }
+
+    private applyOptions(): void {
+        this.resetContext();
+        this.controller.holdDelay = this.options.longPressDelay;
+        this.controller.spaceSwipe = this.options.spaceSwipe;
     }
 
     private resetContext(): void {

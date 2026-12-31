@@ -1,0 +1,312 @@
+{
+    "string": [
+        {
+            "name": "module_desc",
+            "value": "Клавиатура HeliBoard"
+        },
+        {
+            "name": "keyboard_label",
+            "value": "HeliBoard · RU / EN"
+        },
+        {
+            "name": "keyboard_ru",
+            "value": "HeliBoard · Русский"
+        },
+        {
+            "name": "keyboard_en",
+            "value": "HeliBoard · English"
+        },
+        {
+            "name": "settings",
+            "value": "Настройки"
+        },
+        {
+            "name": "languages_layouts",
+            "value": "Языки и раскладки"
+        },
+        {
+            "name": "preferences",
+            "value": "Ввод"
+        },
+        {
+            "name": "appearance",
+            "value": "Оформление"
+        },
+        {
+            "name": "advanced",
+            "value": "Дополнительные"
+        },
+        {
+            "name": "about",
+            "value": "О приложении"
+        },
+        {
+            "name": "test_keyboard",
+            "value": "Проверка ввода"
+        },
+        {
+            "name": "keyboard_languages",
+            "value": "Язык клавиатуры"
+        },
+        {
+            "name": "language_russian",
+            "value": "Русский"
+        },
+        {
+            "name": "language_english",
+            "value": "Английский"
+        },
+        {
+            "name": "interface_language",
+            "value": "Язык приложения"
+        },
+        {
+            "name": "system_default",
+            "value": "Как в системе"
+        },
+        {
+            "name": "input",
+            "value": "Ввод"
+        },
+        {
+            "name": "show_hints",
+            "value": "Показывать дополнительные символы"
+        },
+        {
+            "name": "key_preview",
+            "value": "Увеличивать при нажатии на клавишу"
+        },
+        {
+            "name": "additional_keys",
+            "value": "Дополнительные клавиши"
+        },
+        {
+            "name": "number_row",
+            "value": "Цифровой ряд"
+        },
+        {
+            "name": "gestures",
+            "value": "Жесты"
+        },
+        {
+            "name": "space_swipe",
+            "value": "Перемещение курсора по пробелу"
+        },
+        {
+            "name": "keyboard_size",
+            "value": "Размер"
+        },
+        {
+            "name": "keyboard_height",
+            "value": "Высота клавиатуры"
+        },
+        {
+            "name": "font_size",
+            "value": "Размер шрифта клавиш"
+        },
+        {
+            "name": "key_feedback",
+            "value": "Отклик клавиш"
+        },
+        {
+            "name": "key_animations",
+            "value": "Анимации нажатий"
+        },
+        {
+            "name": "keypress",
+            "value": "Нажатия клавиш"
+        },
+        {
+            "name": "long_press_delay",
+            "value": "Задержка долгого нажатия"
+        },
+        {
+            "name": "percent",
+            "value": "%d%%"
+        },
+        {
+            "name": "milliseconds",
+            "value": "%d мс"
+        },
+        {
+            "name": "reset_settings",
+            "value": "Сбросить настройки клавиатуры"
+        },
+        {
+            "name": "reset_confirmation",
+            "value": "Восстановить настройки клавиатуры по умолчанию? Язык приложения не изменится."
+        },
+        {
+            "name": "cancel",
+            "value": "Отмена"
+        },
+        {
+            "name": "reset",
+            "value": "Сбросить"
+        },
+        {
+            "name": "restart_for_language",
+            "value": "Перезапустите приложение, чтобы применить язык ко всем окнам."
+        },
+        {
+            "name": "error_load_settings",
+            "value": "Не удалось загрузить настройки"
+        },
+        {
+            "name": "error_save_settings",
+            "value": "Не удалось сохранить настройки"
+        },
+        {
+            "name": "error_language",
+            "value": "Не удалось изменить язык приложения"
+        },
+        {
+            "name": "error_open_settings",
+            "value": "Не удалось открыть настройки"
+        },
+        {
+            "name": "error_input",
+            "value": "Ошибка ввода"
+        },
+        {
+            "name": "error_subtype",
+            "value": "Системное переключение языка недоступно"
+        },
+        {
+            "name": "test_text",
+            "value": "Введите текст"
+        },
+        {
+            "name": "search",
+            "value": "Поиск"
+        },
+        {
+            "name": "phone_number",
+            "value": "Номер телефона"
+        },
+        {
+            "name": "password",
+            "value": "Пароль"
+        },
+        {
+            "name": "multiline_text",
+            "value": "Многострочный текст"
+        },
+        {
+            "name": "app_version",
+            "value": "Версия %s"
+        },
+        {
+            "name": "emoji",
+            "value": "Эмодзи"
+        },
+        {
+            "name": "keys",
+            "value": "Клавиши"
+        },
+        {
+            "name": "close_variants",
+            "value": "Закрыть варианты"
+        },
+        {
+            "name": "keyboard_actions",
+            "value": "Действия клавиатуры"
+        },
+        {
+            "name": "punctuation",
+            "value": "Знаки препинания"
+        },
+        {
+            "name": "editing",
+            "value": "Редактирование"
+        },
+        {
+            "name": "hide_keyboard",
+            "value": "Скрыть клавиатуру"
+        },
+        {
+            "name": "select_all",
+            "value": "Выделить всё"
+        },
+        {
+            "name": "copy",
+            "value": "Копировать"
+        },
+        {
+            "name": "cut",
+            "value": "Вырезать"
+        },
+        {
+            "name": "paste",
+            "value": "Вставить"
+        },
+        {
+            "name": "cursor_left",
+            "value": "Влево"
+        },
+        {
+            "name": "cursor_up",
+            "value": "Вверх"
+        },
+        {
+            "name": "cursor_down",
+            "value": "Вниз"
+        },
+        {
+            "name": "cursor_right",
+            "value": "Вправо"
+        },
+        {
+            "name": "send",
+            "value": "Отпр."
+        },
+        {
+            "name": "done",
+            "value": "Готово"
+        },
+        {
+            "name": "next",
+            "value": "Далее"
+        },
+        {
+            "name": "delete_key",
+            "value": "Удалить"
+        },
+        {
+            "name": "emoji_smileys_and_emotion",
+            "value": "Смайлики и эмоции"
+        },
+        {
+            "name": "emoji_people_and_body",
+            "value": "Люди и тело"
+        },
+        {
+            "name": "emoji_animals_and_nature",
+            "value": "Животные и природа"
+        },
+        {
+            "name": "emoji_food_and_drink",
+            "value": "Еда и напитки"
+        },
+        {
+            "name": "emoji_travel_and_places",
+            "value": "Путешествия и места"
+        },
+        {
+            "name": "emoji_activities",
+            "value": "Занятия"
+        },
+        {
+            "name": "emoji_objects",
+            "value": "Предметы"
+        },
+        {
+            "name": "emoji_symbols",
+            "value": "Символы"
+        },
+        {
+            "name": "emoji_flags",
+            "value": "Флаги"
+        }
+    ]
+}

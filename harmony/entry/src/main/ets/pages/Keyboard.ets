@@ -11,6 +11,7 @@ struct Keyboard {
     @StorageLink('keyboardRevision') @Watch('refresh') revision: number = 0;
     @StorageLink('keyboardSession') @Watch('resetPanel') session: number = 0;
     @StorageLink('keyboardError') error: string = '';
+    @StorageLink('settingsLaunchCode') launchCode: string = '';
     @StorageLink('sensitiveEditor') sensitive: boolean = true;
     @State alternatives: string[] = [];
     @State options: KeyboardOptions = new KeyboardOptions();
@@ -47,8 +48,18 @@ struct Keyboard {
         this.alternatives = [];
     }
 
+    private text(resource: Resource): string {
+        return this.getUIContext().getHostContext()!.resourceManager.getStringSync(resource.id);
+    }
+
+    private errorLabel(): string {
+        const message = this.getUIContext().getHostContext()!.resourceManager.getStringByNameSync(this.error);
+        return this.error === 'error_open_settings' && this.launchCode.length > 0 ?
+            message + ' (' + this.launchCode + ')' : message;
+    }
+
     @Builder
-    toolbarButton(icon: string, label: string, action: () => void) {
+    toolbarButton(icon: string, label: Resource, action: () => void) {
         Button({ type: ButtonType.Circle }) {
             KeyIcon({ name: icon, iconSize: 22, tint: $r('app.color.keyboard_text') })
         }.width(36).height(28).backgroundColor(Color.Transparent)
@@ -56,7 +67,7 @@ struct Keyboard {
     }
 
     @Builder
-    editAction(icon: string, label: string, command: string, enabled: boolean = true) {
+    editAction(icon: string, label: Resource, command: string, enabled: boolean = true) {
         Button({ type: ButtonType.Normal }) {
             Column({ space: 6 }) {
                 KeyIcon({ name: icon, tint: $r('app.color.keyboard_text') })
@@ -70,7 +81,7 @@ struct Keyboard {
         Column({ space: 8 }) {
             Row({ space: 4 }) {
                 this.toolbarButton(this.mode === 'keys' ? 'smile' : 'keyboard',
-                    this.mode === 'keys' ? 'Emoji' : 'Клавиши', () => this.showMode(this.mode === 'keys' ? 'emoji' : 'keys'))
+                    this.mode === 'keys' ? $r('app.string.emoji') : $r('app.string.keys'), () => this.showMode(this.mode === 'keys' ? 'emoji' : 'keys'))
                 if (this.alternatives.length > 0) {
                     Scroll() {
                         Row({ space: 6 }) {
@@ -86,35 +97,36 @@ struct Keyboard {
                         .backgroundBlurStyle(BlurStyle.COMPONENT_THIN)
                     Button('×').fontSize(22).height(28).width(32).padding(0)
                         .fontColor($r('app.color.keyboard_secondary')).backgroundColor(Color.Transparent)
-                        .focusable(false).accessibilityText('Закрыть варианты').onClick(() => { this.alternatives = []; })
+                        .focusable(false).accessibilityText($r('app.string.close_variants')).onClick(() => { this.alternatives = []; })
                 } else {
-                    Text(this.error.length > 0 ? this.error : this.language === 'ru' ? 'Русский' : 'English')
+                    Text(this.error.length > 0 ? this.errorLabel() : this.language === 'ru' ?
+                        $r('app.string.language_russian') : $r('app.string.language_english'))
                         .fontSize(12).fontColor($r('app.color.keyboard_secondary'))
                         .layoutWeight(1).maxLines(1).textAlign(TextAlign.Center)
                 }
                 Button({ type: ButtonType.Circle }) {
                     KeyIcon({ name: 'more', iconSize: 22, tint: $r('app.color.keyboard_text') })
                 }.width(36).height(28).padding(3).backgroundColor(Color.Transparent).focusable(false)
-                    .accessibilityText('Действия клавиатуры')
+                    .accessibilityText($r('app.string.keyboard_actions'))
                     .bindMenu([
-                        { value: 'Русский', action: () => {
-                            this.resetPanel();
-                            keyboardService.selectLanguage('ru');
-                        } },
-                        { value: 'English', action: () => {
-                            this.resetPanel();
-                            keyboardService.selectLanguage('en');
-                        } },
-                        { value: 'Знаки препинания', action: () => {
-                            this.mode = 'keys';
-                            this.alternatives = ['.', ',', '?', '!', ':', ';'];
-                        } },
-                        { value: 'Редактирование', action: () => this.showMode('edit') },
-                        { value: 'Настройки', action: () => {
+                        { value: this.text($r('app.string.settings')), action: () => {
                             this.resetPanel();
                             keyboardService.openSettings();
                         } },
-                        { value: 'Скрыть клавиатуру', action: () => this.press('hide') }
+                        { value: this.text($r('app.string.language_russian')), action: () => {
+                            this.resetPanel();
+                            keyboardService.selectLanguage('ru');
+                        } },
+                        { value: this.text($r('app.string.language_english')), action: () => {
+                            this.resetPanel();
+                            keyboardService.selectLanguage('en');
+                        } },
+                        { value: this.text($r('app.string.punctuation')), action: () => {
+                            this.mode = 'keys';
+                            this.alternatives = ['.', ',', '?', '!', ':', ';'];
+                        } },
+                        { value: this.text($r('app.string.editing')), action: () => this.showMode('edit') },
+                        { value: this.text($r('app.string.hide_keyboard')), action: () => this.press('hide') }
                     ])
             }.height(28).width('100%').zIndex(0)
             if (this.mode === 'emoji') {
@@ -123,19 +135,17 @@ struct Keyboard {
             } else if (this.mode === 'edit') {
                 Column({ space: 8 }) {
                     Row({ space: 8 }) {
-                        this.editAction('select', 'Выделить', 'select_all', !this.sensitive)
-                        this.editAction('copy', 'Копировать', 'copy', !this.sensitive)
-                        this.editAction('cut', 'Вырезать', 'cut', !this.sensitive)
-                        this.editAction('edit', 'Вставить', 'paste')
+                        this.editAction('select', $r('app.string.select_all'), 'select_all', !this.sensitive)
+                        this.editAction('copy', $r('app.string.copy'), 'copy', !this.sensitive)
+                        this.editAction('cut', $r('app.string.cut'), 'cut', !this.sensitive)
+                        this.editAction('edit', $r('app.string.paste'), 'paste')
                     }
                     Row({ space: 8 }) {
-                        this.editAction('left', 'Влево', 'cursor_left')
-                        this.editAction('up', 'Вверх', 'cursor_up')
-                        this.editAction('down', 'Вниз', 'cursor_down')
-                        this.editAction('right', 'Вправо', 'cursor_right')
+                        this.editAction('left', $r('app.string.cursor_left'), 'cursor_left')
+                        this.editAction('up', $r('app.string.cursor_up'), 'cursor_up')
+                        this.editAction('down', $r('app.string.cursor_down'), 'cursor_down')
+                        this.editAction('right', $r('app.string.cursor_right'), 'cursor_right')
                     }
-                    Text('Проведите по пробелу для перемещения курсора')
-                        .fontSize(12).fontColor($r('app.color.keyboard_secondary')).textAlign(TextAlign.Center).layoutWeight(1)
                 }.layoutWeight(1)
             } else {
                 KeyboardSurface({ options: this.options, sensitive: this.sensitive,

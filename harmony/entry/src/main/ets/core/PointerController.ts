@@ -28,6 +28,7 @@ export class PointerController {
     height: number = 0;
     topInset: number = 36;
     holdDelay: number = 400;
+    spaceSwipe: boolean = true;
     private layoutIdentity: string = '';
     onKey: (value: string) => void = () => {};
     onHoldShift: () => void = () => {};
@@ -101,6 +102,9 @@ export class PointerController {
             if (y < -8 || y > this.height + 8) {
                 pointer.frame = undefined;
                 pointer.deadline = Number.POSITIVE_INFINITY;
+                return;
+            }
+            if (!this.spaceSwipe) {
                 return;
             }
             const steps = Math.trunc((x - pointer.cursorX) / 18);

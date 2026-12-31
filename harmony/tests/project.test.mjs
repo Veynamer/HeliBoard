@@ -129,6 +129,12 @@ test('settings launch the standalone ability, never an embedded keyboard panel',
     assert.ok(index.includes("@LocalStorageLink('settingsTab')"));
     assert.ok(index.includes('@Entry({ useSharedStorage: true })'));
     assert.ok(!index.includes("@StorageLink('settingsTab')"));
+    const settingsAbility = await readFile(new URL('../entry/src/main/ets/entryability/SettingsAbility.ets', import.meta.url), 'utf8');
+    assert.ok(settingsAbility.includes("loadContent('pages/Settings')"));
+    assert.ok(!settingsAbility.includes('pages/Index'));
+    const settingsPage = await readFile(new URL('../entry/src/main/ets/pages/Settings.ets', import.meta.url), 'utf8');
+    assert.ok(!settingsPage.includes('TextInput'));
+    assert.ok(!settingsPage.includes('Tabs('));
     const { module } = await readJson('entry/src/main/module.json5');
     const settings = module.abilities.find(ability => ability.name === 'SettingsAbility');
     assert.equal(settings.launchType, 'singleton');

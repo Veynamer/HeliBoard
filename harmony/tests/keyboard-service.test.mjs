@@ -10,6 +10,7 @@ const launches = [];
 const switches = [];
 let panelHidden = 0;
 let rejectLaunch = false;
+let throwLaunch = false;
 let reloads = 0;
 const panel = {
     resize: async () => {},
@@ -32,9 +33,12 @@ const settingsStore = {
 };
 const context = {
     extensionAbilityInfo: { bundleName: 'io.github.veynamer.heliboard' },
-    startAbility: async want => {
-        if (rejectLaunch) throw Object.assign(new Error('Cannot launch'), { code: 16000053 });
+    resourceManager: { getStringSync: name => name },
+    startAbility: want => {
+        if (throwLaunch) throw Object.assign(new Error('Synchronous rejection'), { code: 401 });
+        if (rejectLaunch) return Promise.reject(Object.assign(new Error('Cannot launch'), { code: 16000053 }));
         launches.push(want);
+        return Promise.resolve();
     }
 };
 globalThis.heliboardServiceTest = {
@@ -54,6 +58,7 @@ globalThis.heliboardServiceTest = {
     settingsStore
 };
 globalThis.AppStorage = { setOrCreate: (key, value) => storage.set(key, value), get: key => storage.get(key) };
+globalThis.$r = name => ({ id: name });
 const dataModule = source => 'data:text/javascript,' + encodeURIComponent(source);
 const hook = registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -81,6 +86,7 @@ beforeEach(async () => {
     switches.length = 0;
     panelHidden = 0;
     rejectLaunch = false;
+    throwLaunch = false;
     reloads = 0;
     settingsStore.options = new KeyboardOptions();
     settingsStore.language = 'ru';
@@ -92,6 +98,7 @@ after(async () => {
     hook.deregister();
     delete globalThis.heliboardServiceTest;
     delete globalThis.AppStorage;
+    delete globalThis.$r;
 });
 
 test('the language button changes layout, invalidates the UI and synchronizes the OS subtype', async () => {
@@ -147,8 +154,7 @@ test('settings launch their own ability rather than refocusing the active test e
     keyboardService.openSettings();
     await settle();
     assert.deepEqual(launches, [{
-        bundleName: 'io.github.veynamer.heliboard', moduleName: 'entry', abilityName: 'SettingsAbility',
-        parameters: { 'heliboard.openSettings': true }
+        bundleName: 'io.github.veynamer.heliboard', moduleName: 'entry', abilityName: 'SettingsAbility'
     }]);
     assert.equal(panelHidden, 1);
 });
@@ -158,14 +164,52 @@ test('a failed settings launch leaves the keyboard open and reports the failure'
     keyboardService.openSettings();
     await settle();
     assert.equal(panelHidden, 0);
-    assert.match(storage.get('keyboardError'), /настройки.*16000053/);
+    assert.equal(storage.get('keyboardError'), 'error_open_settings');
+    assert.equal(storage.get('settingsLaunchCode'), '16000053');
+});
+
+test('a synchronous native settings launch exception is handled without hiding the keyboard', async () => {
+    throwLaunch = true;
+    await keyboardService.openSettings();
+    assert.equal(panelHidden, 0);
+    assert.equal(storage.get('keyboardError'), 'error_open_settings');
+    assert.equal(storage.get('settingsLaunchCode'), '401');
+});
+
+test('settings launch uses the app identity even if runtime extension metadata is absent', async () => {
+    const metadata = context.extensionAbilityInfo;
+    delete context.extensionAbilityInfo;
+    try {
+        await keyboardService.openSettings();
+        assert.equal(launches[0].bundleName, 'io.github.veynamer.heliboard');
+        assert.equal(panelHidden, 1);
+    } finally {
+        context.extensionAbilityInfo = metadata;
+    }
+});
+
+test('subtype switching works when runtime extension metadata is absent', async () => {
+    const metadata = context.extensionAbilityInfo;
+    delete context.extensionAbilityInfo;
+    try {
+        keyboardService.selectLanguage('en');
+        await settle();
+        assert.equal(switches[0].name, 'io.github.veynamer.heliboard');
+        assert.equal(switches[0].id, 'heliboard_en');
+    } finally {
+        context.extensionAbilityInfo = metadata;
+    }
 });
 
 test('returning to an editor applies options changed in the standalone settings', async () => {
     settingsStore.options.numberRow = true;
+    settingsStore.options.showHints = false;
+    settingsStore.language = 'en';
     listeners.get('inputStart')({ hide: async () => {} }, { getEditorAttribute: async () => ({ inputPattern: -1, enterKeyType: 2 }) });
     await settle();
     assert.equal(reloads, 1);
     assert.equal(keyboardService.model.numberRow, true);
+    assert.equal(keyboardService.model.language, 'en');
+    assert.equal(keyboardService.model.showHints, false);
     assert.equal(keyboardService.model.rows()[0].map(key => key.value).join(''), '1234567890');
 });

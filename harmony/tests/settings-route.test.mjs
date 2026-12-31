@@ -26,29 +26,21 @@ const { default: EntryAbility } = await import('../entry/src/main/ets/entryabili
 const { default: SettingsAbility } = await import('../entry/src/main/ets/entryability/SettingsAbility.ets');
 after(() => { hook.deregister(); delete globalThis.LocalStorage; });
 
-function open(ability) {
+function open(ability, expectedPage = 'pages/Index') {
     const loads = [];
     ability.onWindowStageCreate({ loadContent: async (...argumentsList) => { loads.push(argumentsList); } });
     assert.equal(loads.length, 1);
-    assert.equal(loads[0][0], 'pages/Index');
+    assert.equal(loads[0][0], expectedPage);
     return loads[0][1];
 }
 
-test('settings start on the native settings tab even when the entry ability is editing text', () => {
+test('settings load their own page without inheriting the active test tab or its storage', () => {
     const editor = open(new EntryAbility());
     editor.setOrCreate('settingsTab', 1);
-    const settings = open(new SettingsAbility());
-    assert.equal(settings.get('settingsTab'), 0);
+    const settings = open(new SettingsAbility(), 'pages/Settings');
+    assert.equal(settings, undefined);
     assert.equal(editor.get('settingsTab'), 1);
     assert.notEqual(editor, settings);
-});
-
-test('reopening an existing settings ability returns its own window to the settings tab', () => {
-    const ability = new SettingsAbility();
-    const storage = open(ability);
-    storage.setOrCreate('settingsTab', 2);
-    ability.onNewWant({});
-    assert.equal(storage.get('settingsTab'), 0);
 });
 
 test('normal entry activation retains the test tab while the legacy settings route resets it', () => {

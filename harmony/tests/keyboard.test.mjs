@@ -119,3 +119,19 @@ test('reference bottom row keeps a wide accessible space between 123 and Return'
     assert.ok(model.rows().flat().some(key => key.value === '.'));
     assert.ok(model.rows().flat().some(key => key.value === ','));
 });
+
+test('hiding symbol hints does not remove the long-press digits', () => {
+    const model = new KeyboardModel();
+    const token = model.viewToken();
+    model.showHints = false;
+    assert.notEqual(model.viewToken(), token);
+    for (const language of ['ru', 'en']) {
+        model.language = language;
+        const row = model.rows()[0];
+        assert.ok(row.every(key => key.hint === ''));
+        assert.ok(row[0].alternatives.includes('1'));
+        model.numberRow = true;
+        assert.equal(model.rows()[1][0].alternatives.includes('1'), false);
+        model.numberRow = false;
+    }
+});

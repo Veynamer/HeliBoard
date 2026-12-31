@@ -18,7 +18,8 @@ export struct EmojiPanel {
                         }
                             .width(39).height(36).padding(0).flexShrink(0).borderRadius(12)
                             .backgroundColor(this.category === category.id ? $r('app.color.keyboard_control') : Color.Transparent)
-                            .accessibilityText(category.label)
+                            .accessibilityText(this.getUIContext().getHostContext()!.resourceManager
+                                .getStringByNameSync('emoji_' + category.id.toLowerCase()))
                             .focusable(false)
                             .onClick(() => {
                                 this.category = category.id;

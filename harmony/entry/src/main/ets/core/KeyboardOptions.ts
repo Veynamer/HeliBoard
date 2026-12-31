@@ -3,6 +3,10 @@ export class KeyboardOptions {
     keyPreview: boolean = true;
     animations: boolean = true;
     height: number = 1;
+    showHints: boolean = true;
+    longPressDelay: number = 400;
+    spaceSwipe: boolean = true;
+    fontScale: number = 1;
 
     copy(): KeyboardOptions {
         const options = new KeyboardOptions();
@@ -10,6 +14,24 @@ export class KeyboardOptions {
         options.keyPreview = this.keyPreview;
         options.animations = this.animations;
         options.height = this.height;
+        options.showHints = this.showHints;
+        options.longPressDelay = this.longPressDelay;
+        options.spaceSwipe = this.spaceSwipe;
+        options.fontScale = this.fontScale;
+        return options;
+    }
+
+    normalized(): KeyboardOptions {
+        const options = this.copy();
+        options.numberRow = options.numberRow === true;
+        options.keyPreview = options.keyPreview !== false;
+        options.animations = options.animations !== false;
+        options.showHints = options.showHints !== false;
+        options.spaceSwipe = options.spaceSwipe !== false;
+        options.height = Number.isFinite(options.height) ? Math.max(0.85, Math.min(1.25, options.height)) : 1;
+        options.fontScale = Number.isFinite(options.fontScale) ? Math.max(0.85, Math.min(1.2, options.fontScale)) : 1;
+        options.longPressDelay = Number.isFinite(options.longPressDelay) ?
+            Math.max(200, Math.min(1000, options.longPressDelay)) : 400;
         return options;
     }
 }

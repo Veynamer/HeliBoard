@@ -1,8 +1,312 @@
 {
     "string": [
-        { "name": "module_desc", "value": "Offline Russian and English keyboard. Experimental HeliBoard HarmonyOS port." },
-        { "name": "keyboard_label", "value": "HeliBoard · RU / EN" },
-        { "name": "keyboard_ru", "value": "HeliBoard · Русский" },
-        { "name": "keyboard_en", "value": "HeliBoard · English" }
+        {
+            "name": "module_desc",
+            "value": "HeliBoard keyboard"
+        },
+        {
+            "name": "keyboard_label",
+            "value": "HeliBoard · RU / EN"
+        },
+        {
+            "name": "keyboard_ru",
+            "value": "HeliBoard · Русский"
+        },
+        {
+            "name": "keyboard_en",
+            "value": "HeliBoard · English"
+        },
+        {
+            "name": "settings",
+            "value": "Settings"
+        },
+        {
+            "name": "languages_layouts",
+            "value": "Languages & layouts"
+        },
+        {
+            "name": "preferences",
+            "value": "Preferences"
+        },
+        {
+            "name": "appearance",
+            "value": "Appearance"
+        },
+        {
+            "name": "advanced",
+            "value": "Advanced"
+        },
+        {
+            "name": "about",
+            "value": "About"
+        },
+        {
+            "name": "test_keyboard",
+            "value": "Keyboard test"
+        },
+        {
+            "name": "keyboard_languages",
+            "value": "Keyboard language"
+        },
+        {
+            "name": "language_russian",
+            "value": "Russian"
+        },
+        {
+            "name": "language_english",
+            "value": "English"
+        },
+        {
+            "name": "interface_language",
+            "value": "App language"
+        },
+        {
+            "name": "system_default",
+            "value": "System default"
+        },
+        {
+            "name": "input",
+            "value": "Typing"
+        },
+        {
+            "name": "show_hints",
+            "value": "Show symbol hints"
+        },
+        {
+            "name": "key_preview",
+            "value": "Popup on keypress"
+        },
+        {
+            "name": "additional_keys",
+            "value": "Additional keys"
+        },
+        {
+            "name": "number_row",
+            "value": "Number row"
+        },
+        {
+            "name": "gestures",
+            "value": "Gestures"
+        },
+        {
+            "name": "space_swipe",
+            "value": "Move cursor by swiping on space"
+        },
+        {
+            "name": "keyboard_size",
+            "value": "Size"
+        },
+        {
+            "name": "keyboard_height",
+            "value": "Keyboard height"
+        },
+        {
+            "name": "font_size",
+            "value": "Key font size"
+        },
+        {
+            "name": "key_feedback",
+            "value": "Key feedback"
+        },
+        {
+            "name": "key_animations",
+            "value": "Keypress animations"
+        },
+        {
+            "name": "keypress",
+            "value": "Keypress"
+        },
+        {
+            "name": "long_press_delay",
+            "value": "Long-press delay"
+        },
+        {
+            "name": "percent",
+            "value": "%d%%"
+        },
+        {
+            "name": "milliseconds",
+            "value": "%d ms"
+        },
+        {
+            "name": "reset_settings",
+            "value": "Reset keyboard settings"
+        },
+        {
+            "name": "reset_confirmation",
+            "value": "Restore default keyboard settings? Your app language will not change."
+        },
+        {
+            "name": "cancel",
+            "value": "Cancel"
+        },
+        {
+            "name": "reset",
+            "value": "Reset"
+        },
+        {
+            "name": "restart_for_language",
+            "value": "Reopen the app to apply the language to all windows."
+        },
+        {
+            "name": "error_load_settings",
+            "value": "Could not load settings"
+        },
+        {
+            "name": "error_save_settings",
+            "value": "Could not save settings"
+        },
+        {
+            "name": "error_language",
+            "value": "Could not change the app language"
+        },
+        {
+            "name": "error_open_settings",
+            "value": "Could not open settings"
+        },
+        {
+            "name": "error_input",
+            "value": "Input error"
+        },
+        {
+            "name": "error_subtype",
+            "value": "System language switch unavailable"
+        },
+        {
+            "name": "test_text",
+            "value": "Type here"
+        },
+        {
+            "name": "search",
+            "value": "Search"
+        },
+        {
+            "name": "phone_number",
+            "value": "Phone number"
+        },
+        {
+            "name": "password",
+            "value": "Password"
+        },
+        {
+            "name": "multiline_text",
+            "value": "Multiline text"
+        },
+        {
+            "name": "app_version",
+            "value": "Version %s"
+        },
+        {
+            "name": "emoji",
+            "value": "Emoji"
+        },
+        {
+            "name": "keys",
+            "value": "Keys"
+        },
+        {
+            "name": "close_variants",
+            "value": "Close variants"
+        },
+        {
+            "name": "keyboard_actions",
+            "value": "Keyboard actions"
+        },
+        {
+            "name": "punctuation",
+            "value": "Punctuation"
+        },
+        {
+            "name": "editing",
+            "value": "Editing"
+        },
+        {
+            "name": "hide_keyboard",
+            "value": "Hide keyboard"
+        },
+        {
+            "name": "select_all",
+            "value": "Select all"
+        },
+        {
+            "name": "copy",
+            "value": "Copy"
+        },
+        {
+            "name": "cut",
+            "value": "Cut"
+        },
+        {
+            "name": "paste",
+            "value": "Paste"
+        },
+        {
+            "name": "cursor_left",
+            "value": "Left"
+        },
+        {
+            "name": "cursor_up",
+            "value": "Up"
+        },
+        {
+            "name": "cursor_down",
+            "value": "Down"
+        },
+        {
+            "name": "cursor_right",
+            "value": "Right"
+        },
+        {
+            "name": "send",
+            "value": "Send"
+        },
+        {
+            "name": "done",
+            "value": "Done"
+        },
+        {
+            "name": "next",
+            "value": "Next"
+        },
+        {
+            "name": "delete_key",
+            "value": "Delete"
+        },
+        {
+            "name": "emoji_smileys_and_emotion",
+            "value": "Smileys & emotion"
+        },
+        {
+            "name": "emoji_people_and_body",
+            "value": "People & body"
+        },
+        {
+            "name": "emoji_animals_and_nature",
+            "value": "Animals & nature"
+        },
+        {
+            "name": "emoji_food_and_drink",
+            "value": "Food & drink"
+        },
+        {
+            "name": "emoji_travel_and_places",
+            "value": "Travel & places"
+        },
+        {
+            "name": "emoji_activities",
+            "value": "Activities"
+        },
+        {
+            "name": "emoji_objects",
+            "value": "Objects"
+        },
+        {
+            "name": "emoji_symbols",
+            "value": "Symbols"
+        },
+        {
+            "name": "emoji_flags",
+            "value": "Flags"
+        }
     ]
 }

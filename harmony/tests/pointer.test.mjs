@@ -21,6 +21,26 @@ function keyboard(language = 'ru') {
     return { model, controller, events, refresh, point };
 }
 
+test('the configured long-press delay controls opening variants', () => {
+    const { controller, point } = keyboard();
+    controller.holdDelay = 750;
+    controller.down(1, ...point('е'), 0);
+    controller.advance(749);
+    assert.equal(controller.pointers[0].popup, undefined);
+    controller.advance(750);
+    assert.ok(controller.pointers[0].popup);
+});
+
+test('disabled space swipe leaves the cursor alone and inserts a single space', () => {
+    const { controller, point, events } = keyboard();
+    controller.spaceSwipe = false;
+    const [horizontal, vertical] = point(' ');
+    controller.down(1, horizontal, vertical, 0);
+    controller.move(1, horizontal + 60, vertical, 50);
+    controller.up(1, horizontal + 60, vertical, 100);
+    assert.deepEqual(events, [' ']);
+});
+
 test('hit cells cover visual gutters, staggered row edges and the whole keyboard', () => {
     for (const language of ['ru', 'en']) {
         const { controller } = keyboard(language);

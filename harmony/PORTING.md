@@ -36,6 +36,32 @@ components/KeyboardSurface.ets принимает все changedTouches на о�
 - Полный автомат состояний Shift с Android-чордингом, словари, автокоррекция и gesture typing
   пока не перенесены. Новый обработчик касаний сам по себе их не реализует.
 
+## Настройки 0.3.8
+
+Причина сбоя 0.3.7 установлена по crash-логу телефона от 31 декабря 2026,
+18:36:19: TypeError: Cannot read property bundleName of undefined,
+KeyboardService.openSettings, строка 229. Контекст IME на данной прошивке
+не предоставил extensionAbilityInfo. Исключение возникало до Promise.catch
+и завершало процесс :inputMethod. Та же зависимость была в синхронизации
+подтипов. Оба обращения заменены константой APP_BUNDLE, проверяемой тестом
+по AppScope/app.json5; добавлены сценарии отсутствующих метаданных и
+синхронного отказа startAbility. Проверка нового HAP на телефоне обязательна.
+
+Структура разделов основана на settings/screens/MainSettingsScreen.kt.
+PreferencesScreen.kt сопоставляется с numberRow (PREF_SHOW_NUMBER_ROW),
+showHints (PREF_SHOW_HINTS) и keyPreview (PREF_POPUP_ON). AppearanceScreen.kt
+соответствуют высота и fontScale (PREF_FONT_SCALE); AdvancedScreen.kt —
+longPressDelay (PREF_KEY_LONGPRESS_TIMEOUT). Из горизонтального жеста по пробелу
+реализован только выбор перемещения курсора либо отключение жеста.
+Это подмножество поведения Android, а не перенос всех его настроек.
+
+SettingsAbility открывает отдельную pages/Settings, не содержащую TextInput
+и общих с тестовым окном вкладок. Вызов IME startAbility обёрнут в try/await/catch:
+учитываются и синхронные исключения API, и отклонение Promise. Запуск использует
+проверяемый по AppScope идентификатор приложения без зависимости от метаданных
+контекста во время вызова. Разделение страниц и тесты не доказывают, что
+системная политика запуска разрешает переход на конкретной прошивке.
+
 ## Проверка
 
 Локально: npm run check, только Node, без SDK и эмулятора.

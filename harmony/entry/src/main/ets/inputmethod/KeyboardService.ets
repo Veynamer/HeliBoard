@@ -6,6 +6,7 @@ import { KeyboardModel } from '../core/KeyboardModel';
 import type { KeyboardCommand } from '../core/KeyboardModel';
 import { SessionQueue } from '../core/SessionQueue';
 import { KeyboardOptions, keyboardHeight } from '../core/KeyboardOptions';
+import { APP_BUNDLE } from '../core/AppInfo';
 import { settingsStore } from '../settings/SettingsStore';
 
 class KeyboardService {
@@ -49,6 +50,8 @@ class KeyboardService {
             }
             if (this.session === session) {
                 this.model.numberRow = settingsStore.options.numberRow;
+                this.model.showHints = settingsStore.options.showHints;
+                this.model.language = settingsStore.language;
                 await this.readEditor(client, session);
             }
         });
@@ -76,6 +79,7 @@ class KeyboardService {
         const lifecycle = ++this.lifecycle;
         this.optionsReady = settingsStore.open(context).then(() => {
             this.model.numberRow = settingsStore.options.numberRow;
+            this.model.showHints = settingsStore.options.showHints;
             this.model.language = this.subtypeLanguage ?? settingsStore.language;
             this.notify();
         }).catch(() => this.reportError());
@@ -145,10 +149,10 @@ class KeyboardService {
             AppStorage.setOrCreate('sensitiveEditor', this.sensitive);
             this.enterType = editor.enterKeyType;
             switch (editor.enterKeyType) {
-                case inputMethodEngine.ENTER_KEY_TYPE_SEARCH: this.model.enterLabel = 'Поиск'; break;
-                case inputMethodEngine.ENTER_KEY_TYPE_SEND: this.model.enterLabel = 'Отпр.'; break;
-                case inputMethodEngine.ENTER_KEY_TYPE_DONE: this.model.enterLabel = 'Готово'; break;
-                case inputMethodEngine.ENTER_KEY_TYPE_NEXT: this.model.enterLabel = 'Далее'; break;
+                case inputMethodEngine.ENTER_KEY_TYPE_SEARCH: this.model.enterLabel = this.text($r('app.string.search')); break;
+                case inputMethodEngine.ENTER_KEY_TYPE_SEND: this.model.enterLabel = this.text($r('app.string.send')); break;
+                case inputMethodEngine.ENTER_KEY_TYPE_DONE: this.model.enterLabel = this.text($r('app.string.done')); break;
+                case inputMethodEngine.ENTER_KEY_TYPE_NEXT: this.model.enterLabel = this.text($r('app.string.next')); break;
                 case inputMethodEngine.ENTER_KEY_TYPE_GO: this.model.enterLabel = '→'; break;
             }
             this.notify();
@@ -211,36 +215,55 @@ class KeyboardService {
         }
         const language = this.model.language;
         inputMethod.switchCurrentInputMethodSubtype({
-            name: context.extensionAbilityInfo.bundleName,
+            name: APP_BUNDLE,
             id: language === 'en' ? 'heliboard_en' : 'heliboard_ru_en',
             locale: language === 'en' ? 'en-US' : 'ru-RU',
             language: language
         }).catch(() => {
-            AppStorage.setOrCreate('keyboardError', 'Язык изменён, но системный переключатель недоступен');
+            AppStorage.setOrCreate('keyboardError', 'error_subtype');
         });
     }
 
-    openSettings(): void {
+    async openSettings(): Promise<void> {
         const context = this.context;
         if (context === undefined) {
+            AppStorage.setOrCreate('keyboardError', 'error_open_settings');
             return;
         }
-        context.startAbility({
-            bundleName: context.extensionAbilityInfo.bundleName,
-            moduleName: 'entry',
-            abilityName: 'SettingsAbility',
-            parameters: { 'heliboard.openSettings': true }
-        }).then(async () => {
+        AppStorage.setOrCreate('keyboardError', '');
+        AppStorage.setOrCreate('settingsLaunchCode', '');
+        try {
+            console.info('HeliBoard: requesting settings window');
+            await context.startAbility({
+                bundleName: APP_BUNDLE,
+                moduleName: 'entry',
+                abilityName: 'SettingsAbility'
+            });
+        } catch (failure) {
+            const error = failure as BusinessError;
+            const code = error.code === undefined ? 'API' : String(error.code);
+            console.error('HeliBoard: settings launch failed, code=' + code + ', message=' + error.message);
+            AppStorage.setOrCreate('settingsLaunchCode', code);
+            AppStorage.setOrCreate('keyboardError', 'error_open_settings');
+            return;
+        }
+        console.info('HeliBoard: settings launch accepted');
+        try {
+            await this.controller?.hide();
             await this.panel?.hide();
-        }).catch((error: BusinessError) => {
-            AppStorage.setOrCreate('keyboardError', 'Не удалось открыть настройки' +
-                (error.code === undefined ? '' : ' (код ' + error.code + ')'));
-        });
+        } catch {
+            console.error('HeliBoard: could not hide keyboard after opening settings');
+        }
+    }
+
+    private text(resource: Resource): string {
+        return this.context!.resourceManager.getStringSync(resource.id);
     }
 
     updateOptions(options: KeyboardOptions): void {
         settingsStore.save(options).catch(() => this.reportError());
         this.model.numberRow = options.numberRow;
+        this.model.showHints = options.showHints;
         this.notify();
         this.resize().catch(() => this.reportError());
     }
@@ -299,7 +322,7 @@ class KeyboardService {
     }
 
     private reportError(): void {
-        AppStorage.setOrCreate('keyboardError', 'Ошибка ввода. Коснитесь поля ещё раз.');
+        AppStorage.setOrCreate('keyboardError', 'error_input');
     }
 }
 

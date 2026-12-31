@@ -41,14 +41,20 @@ export struct KeyCap {
                         'shift_on' : this.keyData.icon, iconSize: Math.min(22, this.cellHeight * 0.48), tint: this.foreground() })
                 } else {
                     Text(this.keyData.value === ' ' ? '' : this.keyData.label)
-                        .fontSize(Math.min(this.keyData.label.length > 1 ? 15 : 23, this.cellHeight * 0.5) + 'vp')
+                        .fontSize(Math.min((this.keyData.label.length > 1 ? 15 : 23) * this.options.fontScale,
+                            this.cellHeight * 0.55) + 'vp')
                         .fontColor(this.foreground()).maxLines(1).textAlign(TextAlign.Center)
+                }
+                if (this.options.showHints && this.keyData.hint.length > 0) {
+                    Text(this.keyData.hint).fontSize(9).fontColor($r('app.color.keyboard_secondary'))
+                        .position({ right: 4, top: 2 }).hitTestBehavior(HitTestMode.None)
                 }
             }.width('100%').height('100%').borderRadius(8)
                 .backgroundColor(this.keyBackgroundColor())
                 .animation({ duration: this.options.animations ? 65 : 0, curve: Curve.EaseOut })
         }.width('100%').height('100%').padding({ left: 2.5, right: 2.5, top: 4, bottom: 4 })
-            .focusable(false).accessibilityText(this.keyData.label).accessibilityLevel('yes')
+            .focusable(false).accessibilityText(this.keyData.value === 'backspace' ?
+                $r('app.string.delete_key') : this.keyData.label).accessibilityLevel('yes')
             .onClick(() => this.onActivate(this.keyData.value))
     }
 }
