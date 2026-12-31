@@ -4,6 +4,23 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('native card list items opt out of the default fixed height to fit their content', async () => {
+    for (const path of ['components/SettingsPanel.ets', 'pages/Index.ets']) {
+        const source = await readFile(new URL('../entry/src/main/ets/' + path, import.meta.url), 'utf8');
+        const cards = source.split('ListItem({ style: ListItemStyle.CARD })').length - 1;
+        assert.ok(cards > 0, path);
+        assert.equal(source.split('}.height(undefined)').length - 1, cards, path);
+    }
+});
+
+test('application and package versions remain in sync', async () => {
+    const { app } = await readJson('AppScope/app.json5');
+    const project = await readJson('oh-package.json5');
+    const entry = await readJson('entry/oh-package.json5');
+    assert.equal(app.versionName, project.version);
+    assert.equal(app.versionName, entry.version);
+});
+
 test('keyboard themes stay separate from native Harmony settings', async () => {
     const light = await readJson('entry/src/main/resources/base/element/ios_keyboard_colors.json');
     const dark = await readJson('entry/src/main/resources/dark/element/ios_keyboard_colors.json');

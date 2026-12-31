@@ -21,7 +21,7 @@ export struct SettingsPanel {
                 }.layoutWeight(1)
                 Toggle({ type: ToggleType.Switch, isOn: value }).onChange(change).accessibilityText(title)
             }.padding({ left: 12, right: 12, top: 16, bottom: 16 }).width('100%')
-        }
+        }.height(undefined)
     }
 
     build() {
@@ -64,11 +64,10 @@ export struct SettingsPanel {
                                 }
                             })
                     }.padding({ left: 12, right: 12, top: 16, bottom: 8 }).width('100%')
-                }
+                }.height(undefined)
             }
             ListItem() {
-                Text('Внешний вид клавиатуры — в стиле iOS. Настройки используют системные компоненты HarmonyOS. ' +
-                    'Тема автоматически следует за системой.')
+                Text('Настройки используют системные компоненты HarmonyOS. Тема автоматически следует за системой.')
                     .fontSize(12).fontColor($r('sys.color.ohos_id_color_text_secondary'))
                     .padding({ left: 28, right: 28, bottom: 24 }).width('100%')
             }

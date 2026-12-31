@@ -35,7 +35,7 @@ struct Index {
                 .fontSize(16).fontColor($r('sys.color.ohos_id_color_text_primary'))
                 .placeholderColor($r('sys.color.ohos_id_color_text_secondary'))
                 .height(52).margin({ top: 4, bottom: 4 })
-        }
+        }.height(undefined)
     }
 
     build() {
@@ -61,7 +61,8 @@ struct Index {
                                     TextArea({ placeholder: 'Несколько строк текста' }).height(112)
                                         .fontSize(16).fontColor($r('sys.color.ohos_id_color_text_primary'))
                                         .placeholderColor($r('sys.color.ohos_id_color_text_secondary'))
-                                }
+                                        .margin({ top: 4, bottom: 4 })
+                                }.height(undefined)
                             }
                             ListItemGroup({ header: this.sectionTitle('Жесты'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
@@ -69,7 +70,7 @@ struct Index {
                                         'Проведите по пробелу для перемещения курсора. Emoji и редактирование доступны над клавишами.')
                                         .fontSize(14).fontColor($r('sys.color.ohos_id_color_text_primary'))
                                         .padding(16).width('100%')
-                                }
+                                }.height(undefined)
                             }
                         }.width('100%').height('100%').scrollBar(BarState.Auto)
                     }.tabBar('Проверка')
@@ -84,12 +85,12 @@ struct Index {
                                             'В Droidmony откройте настройки HarmonyOS внутри контейнера.')
                                             .fontSize(14).fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
                                     }.padding(16).width('100%')
-                                }
+                                }.height(undefined)
                             }
                             ListItemGroup({ header: this.sectionTitle('О приложении'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Column({ space: 10 }) {
-                                        Text('HeliBoard Harmony 0.3.0').fontSize(16)
+                                        Text('HeliBoard Harmony 0.3.1').fontSize(16)
                                             .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
                                         Text('Русский · English · GPL v3').fontSize(14)
                                             .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
@@ -97,7 +98,7 @@ struct Index {
                                             'Словари, автокоррекция и свайп пока не перенесены.')
                                             .fontSize(14).fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
                                     }.padding(16).width('100%')
-                                }
+                                }.height(undefined)
                             }
                         }.width('100%').height('100%').scrollBar(BarState.Auto)
                     }.tabBar('Справка')
