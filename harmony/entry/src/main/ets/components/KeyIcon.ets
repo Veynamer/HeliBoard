@@ -3,6 +3,7 @@ export function iconResource(name: string): Resource {
         case 'shift': return $r('app.media.ic_shift');
         case 'shift_on': return $r('app.media.ic_shift_filled');
         case 'more': return $r('app.media.ic_more');
+        case 'info': return $r('app.media.ic_info');
         case 'caps': return $r('app.media.ic_caps');
         case 'backspace': return $r('app.media.ic_backspace');
         case 'enter': return $r('app.media.ic_enter');

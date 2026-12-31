@@ -3,6 +3,7 @@ import { KeyboardOptions } from '../core/KeyboardOptions';
 @Component
 export struct SettingsPanel {
     @Prop options: KeyboardOptions = new KeyboardOptions();
+    @Prop bottomInset: number = 0;
     onChange: (options: KeyboardOptions) => void = () => {};
 
     @Builder
@@ -71,7 +72,7 @@ export struct SettingsPanel {
                     .fontSize(12).fontColor($r('sys.color.ohos_id_color_text_secondary'))
                     .padding({ left: 28, right: 28, bottom: 24 }).width('100%')
             }
-        }.width('100%').height('100%').scrollBar(BarState.Auto)
+        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(this.bottomInset)
             .backgroundColor($r('sys.color.ohos_id_color_sub_background'))
     }
 }

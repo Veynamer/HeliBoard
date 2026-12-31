@@ -4,6 +4,25 @@ import { test } from 'node:test';
 
 const readJson = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
 
+test('floating navigation uses native bottom tabs, backdrop blur and scroll insets', async () => {
+    const source = await readFile(new URL('../entry/src/main/ets/pages/Index.ets', import.meta.url), 'utf8');
+    assert.ok(source.includes('barPosition: BarPosition.End'));
+    assert.ok(source.includes('BottomTabBarStyle.of(icon, label)'));
+    assert.ok(source.includes('.barOverlap(true)'));
+    assert.ok(source.includes('index: $$this.selectedTab'));
+    assert.ok(source.includes('new CommonModifier().borderRadius(32).clip(true)'));
+    assert.ok(source.includes('.backgroundEffect({ radius: 24'));
+    assert.ok(source.includes('deviceInfo.sdkApiVersion < 15'));
+    assert.ok(!source.includes('navigationItem('));
+    assert.ok(!source.includes('TabsController'));
+    assert.ok(source.includes('bottomInset: 96'));
+    assert.equal(source.split('.contentEndOffset(96)').length - 1, 2);
+    for (const theme of ['base', 'dark']) {
+        const { color } = await readJson('entry/src/main/resources/' + theme + '/element/navigation_colors.json');
+        assert.deepEqual(color.map(entry => entry.name).sort(), ['navigation_glass', 'navigation_outline', 'navigation_shadow']);
+    }
+});
+
 test('reference layout has a neutral Return and moves working tools below the keys', async () => {
     for (const theme of ['base', 'dark']) {
         const { color } = await readJson('entry/src/main/resources/' + theme + '/element/ios_keyboard_colors.json');

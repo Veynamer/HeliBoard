@@ -1,0 +1,7 @@
+{
+    "color": [
+        { "name": "navigation_glass", "value": "#70303336" },
+        { "name": "navigation_outline", "value": "#50D8DCE5" },
+        { "name": "navigation_shadow", "value": "#60000000" }
+    ]
+}

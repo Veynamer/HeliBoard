@@ -1,4 +1,6 @@
 import { common } from '@kit.AbilityKit';
+import { CommonModifier } from '@kit.ArkUI';
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { KeyboardOptions } from '../core/KeyboardOptions';
 import { settingsStore } from '../settings/SettingsStore';
 import { SettingsPanel } from '../components/SettingsPanel';
@@ -9,6 +11,8 @@ struct Index {
     @State options: KeyboardOptions = new KeyboardOptions();
     @State ready: boolean = false;
     @State status: string = '';
+    @State selectedTab: number = 0;
+    private tabBarModifier: CommonModifier | undefined = this.createTabBarModifier();
 
     aboutToAppear(): void {
         settingsStore.open(this.getUIContext().getHostContext() as common.UIAbilityContext).then(() => {
@@ -20,6 +24,26 @@ struct Index {
     private save(options: KeyboardOptions): void {
         this.options = options;
         settingsStore.save(options).catch(() => { this.status = 'Не удалось сохранить настройки'; });
+    }
+
+    private createTabBarModifier(): CommonModifier | undefined {
+        if (deviceInfo.sdkApiVersion < 15) {
+            return undefined;
+        }
+        return new CommonModifier().borderRadius(32).clip(true)
+            .constraintSize({ minWidth: 260, maxWidth: 340 }).margin({ bottom: 16 })
+            .backgroundEffect({ radius: 24, saturation: 1.1, brightness: 1,
+                color: $r('app.color.navigation_glass') })
+            .border({ width: 0.75, color: $r('app.color.navigation_outline') })
+            .shadow({ radius: 14, color: $r('app.color.navigation_shadow'), offsetY: 3 });
+    }
+
+    private tabStyle(icon: Resource, label: string): BottomTabBarStyle {
+        return BottomTabBarStyle.of(icon, label).layoutMode(LayoutMode.VERTICAL).padding(8)
+            .labelStyle({ font: { size: 11 }, selectedColor: $r('sys.color.ohos_id_color_emphasize'),
+                unselectedColor: $r('sys.color.ohos_id_color_text_secondary') })
+            .iconStyle({ selectedColor: $r('sys.color.ohos_id_color_emphasize'),
+                unselectedColor: $r('sys.color.ohos_id_color_text_secondary') });
     }
 
     @Builder
@@ -45,11 +69,12 @@ struct Index {
                     Text(this.status).fontSize(14).fontColor($r('sys.color.ohos_id_color_text_secondary'))
                         .padding(12).width('100%')
                 }
-                Tabs({ barPosition: BarPosition.Start }) {
+                Tabs({ barPosition: BarPosition.End, index: $$this.selectedTab, barModifier: this.tabBarModifier }) {
                     TabContent() {
-                        SettingsPanel({ options: this.options, onChange: (options: KeyboardOptions) => this.save(options) })
+                        SettingsPanel({ options: this.options, bottomInset: 96,
+                            onChange: (options: KeyboardOptions) => this.save(options) })
                             .enabled(this.ready)
-                    }.tabBar('Настройки')
+                    }.tabBar(this.tabStyle($r('app.media.ic_settings'), 'Настройки'))
                     TabContent() {
                         List({ space: 12 }) {
                             ListItemGroup({ header: this.sectionTitle('Проверка ввода'), style: ListItemGroupStyle.CARD }) {
@@ -73,8 +98,8 @@ struct Index {
                                         .padding(16).width('100%')
                                 }.height(undefined)
                             }
-                        }.width('100%').height('100%').scrollBar(BarState.Auto)
-                    }.tabBar('Проверка')
+                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(96)
+                    }.tabBar(this.tabStyle($r('app.media.ic_keyboard'), 'Проверка'))
                     TabContent() {
                         List({ space: 12 }) {
                             ListItemGroup({ header: this.sectionTitle('Подключение'), style: ListItemGroupStyle.CARD }) {
@@ -91,7 +116,7 @@ struct Index {
                             ListItemGroup({ header: this.sectionTitle('О приложении'), style: ListItemGroupStyle.CARD }) {
                                 ListItem({ style: ListItemStyle.CARD }) {
                                     Column({ space: 10 }) {
-                                        Text('HeliBoard Harmony 0.3.2').fontSize(16)
+                                        Text('HeliBoard Harmony 0.3.3').fontSize(16)
                                             .fontColor($r('sys.color.ohos_id_color_text_primary')).width('100%')
                                         Text('Русский · English · GPL v3').fontSize(14)
                                             .fontColor($r('sys.color.ohos_id_color_text_secondary')).width('100%')
@@ -101,9 +126,13 @@ struct Index {
                                     }.padding(16).width('100%')
                                 }.height(undefined)
                             }
-                        }.width('100%').height('100%').scrollBar(BarState.Auto)
-                    }.tabBar('Справка')
-                }.barMode(BarMode.Fixed).width('100%').layoutWeight(1)
+                        }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(96)
+                    }.tabBar(this.tabStyle($r('app.media.ic_info'), 'Справка'))
+                }.barMode(BarMode.Fixed).barWidth('78%').barHeight(64).barOverlap(true)
+                    .barBackgroundColor(Color.Transparent)
+                    .barBackgroundBlurStyle(deviceInfo.sdkApiVersion >= 15 ? BlurStyle.NONE : BlurStyle.COMPONENT_THIN)
+                    .animationDuration(180).width('100%').layoutWeight(1)
+                    .onChange((index: number) => { this.selectedTab = index; })
                     .backgroundColor($r('sys.color.ohos_id_color_sub_background'))
             }.width('100%').height('100%')
         }
