@@ -29,9 +29,24 @@ export function variantPanel(count: number, keyLeft: number, keyWidth: number, p
     const rowCount = Math.max(1, Math.ceil(count / columns));
     const cellHeight = Math.min(40, Math.max(1, (panelHeight - 16) / rowCount));
     const height = rowCount * cellHeight + 8;
-    const left = Math.max(4 - keyLeft, Math.min(keyWidth / 2 - width / 2, panelWidth - 4 - keyLeft - width));
     const top = Math.max(4, Math.min(keyTop - height - 6, panelHeight - height - 4)) - keyTop;
-    const anchor = Math.max(0, Math.min(columns - 1, Math.round((keyWidth / 2 - left - 4) / cellWidth - 0.5)));
+    const preferred = Math.floor((columns - 1) / 2);
+    let left = 0;
+    let anchor = 0;
+    let smallestError = Number.POSITIVE_INFINITY;
+    let nearestColumn = Number.POSITIVE_INFINITY;
+    for (let column = 0; column < columns; column++) {
+        const centered = keyWidth / 2 - 4 - (column + 0.5) * cellWidth;
+        const candidate = Math.max(4 - keyLeft, Math.min(centered, panelWidth - 4 - keyLeft - width));
+        const error = Math.abs(candidate + 4 + (column + 0.5) * cellWidth - keyWidth / 2);
+        const preference = Math.abs(column - preferred);
+        if (error < smallestError || error === smallestError && preference < nearestColumn) {
+            anchor = column;
+            left = candidate;
+            smallestError = error;
+            nearestColumn = preference;
+        }
+    }
     const order: number[] = [anchor];
     for (let offset = 1; order.length < columns; offset++) {
         if (anchor + offset < columns) {

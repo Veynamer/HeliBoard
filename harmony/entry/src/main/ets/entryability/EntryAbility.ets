@@ -1,7 +1,10 @@
-import { UIAbility, Want } from '@kit.AbilityKit';
-import { window } from '@kit.ArkUI';
+import { UIAbility } from '@kit.AbilityKit';
+import type { Want } from '@kit.AbilityKit';
+import type { window } from '@kit.ArkUI';
 
 export default class EntryAbility extends UIAbility {
+    private tabStorage: LocalStorage = new LocalStorage({ settingsTab: 0 });
+
     onCreate(want: Want): void {
         this.selectSettings(want);
     }
@@ -12,12 +15,12 @@ export default class EntryAbility extends UIAbility {
 
     private selectSettings(want: Want): void {
         if (want.parameters?.['heliboard.openSettings'] === true) {
-            AppStorage.setOrCreate('settingsTab', 0);
+            this.tabStorage.setOrCreate('settingsTab', 0);
         }
     }
 
     onWindowStageCreate(windowStage: window.WindowStage): void {
-        windowStage.loadContent('pages/Index').catch(() => {
+        windowStage.loadContent('pages/Index', this.tabStorage).catch(() => {
             console.error('HeliBoard: could not open setup page');
         });
     }

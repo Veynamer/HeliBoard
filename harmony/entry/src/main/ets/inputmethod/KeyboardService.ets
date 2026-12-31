@@ -1,5 +1,6 @@
 import { inputMethod, inputMethodEngine } from '@kit.IMEKit';
 import type { InputMethodExtensionContext, InputMethodSubtype } from '@kit.IMEKit';
+import type { BusinessError } from '@kit.BasicServicesKit';
 import { display } from '@kit.ArkUI';
 import { KeyboardModel } from '../core/KeyboardModel';
 import type { KeyboardCommand } from '../core/KeyboardModel';
@@ -227,12 +228,13 @@ class KeyboardService {
         context.startAbility({
             bundleName: context.extensionAbilityInfo.bundleName,
             moduleName: 'entry',
-            abilityName: 'EntryAbility',
+            abilityName: 'SettingsAbility',
             parameters: { 'heliboard.openSettings': true }
         }).then(async () => {
             await this.panel?.hide();
-        }).catch(() => {
-            AppStorage.setOrCreate('keyboardError', 'Не удалось открыть приложение настроек');
+        }).catch((error: BusinessError) => {
+            AppStorage.setOrCreate('keyboardError', 'Не удалось открыть настройки' +
+                (error.code === undefined ? '' : ' (код ' + error.code + ')'));
         });
     }
 

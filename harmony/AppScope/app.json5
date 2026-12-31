@@ -2,8 +2,8 @@
     "app": {
         "bundleName": "io.github.veynamer.heliboard",
         "vendor": "Veynamer",
-        "versionCode": 30006,
-        "versionName": "0.3.6",
+        "versionCode": 30007,
+        "versionName": "0.3.7",
         "icon": "$media:app_icon",
         "label": "$string:app_name"
     }

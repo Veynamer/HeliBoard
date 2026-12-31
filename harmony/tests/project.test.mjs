@@ -121,10 +121,18 @@ test('settings launch the standalone ability, never an embedded keyboard panel',
     assert.ok(!page.includes('SettingsPanel'));
     assert.ok(!page.includes("this.showMode('settings')"));
     assert.ok(service.includes('context.startAbility({'));
-    assert.ok(service.includes("abilityName: 'EntryAbility'"));
+    assert.ok(service.includes("abilityName: 'SettingsAbility'"));
     assert.ok(service.includes('await settingsStore.reload(this.context)'));
     assert.ok(ability.includes('onNewWant(want: Want)'));
-    assert.ok(ability.includes("AppStorage.setOrCreate('settingsTab', 0)"));
+    assert.ok(ability.includes("this.tabStorage.setOrCreate('settingsTab', 0)"));
+    const index = await readFile(new URL('../entry/src/main/ets/pages/Index.ets', import.meta.url), 'utf8');
+    assert.ok(index.includes("@LocalStorageLink('settingsTab')"));
+    assert.ok(!index.includes("@StorageLink('settingsTab')"));
+    const { module } = await readJson('entry/src/main/module.json5');
+    const settings = module.abilities.find(ability => ability.name === 'SettingsAbility');
+    assert.equal(settings.launchType, 'singleton');
+    assert.equal(settings.exported, false);
+    assert.equal(module.abilities.filter(ability => ability.skills?.length).length, 1);
 });
 
 test('long-press letters use a local sliding popup and release commits the selected variant', async () => {

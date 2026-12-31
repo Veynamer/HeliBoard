@@ -33,7 +33,7 @@ const settingsStore = {
 const context = {
     extensionAbilityInfo: { bundleName: 'io.github.veynamer.heliboard' },
     startAbility: async want => {
-        if (rejectLaunch) throw new Error('Cannot launch');
+        if (rejectLaunch) throw Object.assign(new Error('Cannot launch'), { code: 16000053 });
         launches.push(want);
     }
 };
@@ -143,11 +143,11 @@ test('unknown system subtypes and unsupported fallback languages leave the activ
     assert.equal(switches.length, 0);
 });
 
-test('settings open the standalone entry ability with a settings route and hide the IME', async () => {
+test('settings launch their own ability rather than refocusing the active test editor', async () => {
     keyboardService.openSettings();
     await settle();
     assert.deepEqual(launches, [{
-        bundleName: 'io.github.veynamer.heliboard', moduleName: 'entry', abilityName: 'EntryAbility',
+        bundleName: 'io.github.veynamer.heliboard', moduleName: 'entry', abilityName: 'SettingsAbility',
         parameters: { 'heliboard.openSettings': true }
     }]);
     assert.equal(panelHidden, 1);
@@ -158,7 +158,7 @@ test('a failed settings launch leaves the keyboard open and reports the failure'
     keyboardService.openSettings();
     await settle();
     assert.equal(panelHidden, 0);
-    assert.match(storage.get('keyboardError'), /настроек/);
+    assert.match(storage.get('keyboardError'), /настройки.*16000053/);
 });
 
 test('returning to an editor applies options changed in the standalone settings', async () => {

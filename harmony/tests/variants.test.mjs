@@ -58,6 +58,22 @@ test('the default variant stays over the held column, with later rows growing up
     }
 });
 
+test('default popup cells align with the parent center, including even column counts', () => {
+    for (const panelWidth of [320, 352, 390]) {
+        for (const keyLeft of [24, 80, 120, panelWidth - 56]) {
+            for (const count of [2, 4, 6, 8, 14, 23]) {
+                const panel = variantPanel(count, keyLeft, 32, panelWidth);
+                const cell = panel.cells[0];
+                const center = panel.left + cell.left + panel.cellWidth / 2;
+                assert.ok(Math.abs(center - 16) < 0.000001, panelWidth + ':' + keyLeft + ':' + count);
+                for (const horizontal of [12, 16, 20]) {
+                    assert.equal(variantIndex(horizontal, 20, 40, count, panel), 0);
+                }
+            }
+        }
+    }
+});
+
 test('an empty corner far from real cells cancels instead of selecting the final variant', () => {
     const panel = variantPanel(17, 130, 32, 390);
     assert.equal(panel.columns, 6);
