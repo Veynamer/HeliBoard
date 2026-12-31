@@ -32,8 +32,6 @@ struct Index {
         }
         return new CommonModifier().borderRadius(32).clip(true)
             .constraintSize({ minWidth: 260, maxWidth: 340 }).margin({ bottom: 16 })
-            .backgroundEffect({ radius: 24, saturation: 1.1, brightness: 1,
-                color: $r('app.color.navigation_glass') })
             .border({ width: 0.75, color: $r('app.color.navigation_outline') })
             .shadow({ radius: 14, color: $r('app.color.navigation_shadow'), offsetY: 3 });
     }
@@ -129,8 +127,8 @@ struct Index {
                         }.width('100%').height('100%').scrollBar(BarState.Auto).contentEndOffset(96)
                     }.tabBar(this.tabStyle($r('app.media.ic_info'), 'Справка'))
                 }.barMode(BarMode.Fixed).barWidth('78%').barHeight(64).barOverlap(true)
-                    .barBackgroundColor(Color.Transparent)
-                    .barBackgroundBlurStyle(deviceInfo.sdkApiVersion >= 15 ? BlurStyle.NONE : BlurStyle.COMPONENT_THIN)
+                    .barBackgroundColor($r('app.color.navigation_glass'))
+                    .barBackgroundBlurStyle(BlurStyle.COMPONENT_THIN)
                     .animationDuration(180).width('100%').layoutWeight(1)
                     .onChange((index: number) => { this.selectedTab = index; })
                     .backgroundColor($r('sys.color.ohos_id_color_sub_background'))

@@ -11,7 +11,9 @@ test('floating navigation uses native bottom tabs, backdrop blur and scroll inse
     assert.ok(source.includes('.barOverlap(true)'));
     assert.ok(source.includes('index: $$this.selectedTab'));
     assert.ok(source.includes('new CommonModifier().borderRadius(32).clip(true)'));
-    assert.ok(source.includes('.backgroundEffect({ radius: 24'));
+    assert.ok(source.includes('.barBackgroundBlurStyle(BlurStyle.COMPONENT_THIN)'));
+    assert.ok(source.includes(".barBackgroundColor($r('app.color.navigation_glass'))"));
+    assert.ok(!source.includes('.backgroundEffect('));
     assert.ok(source.includes('deviceInfo.sdkApiVersion < 15'));
     assert.ok(!source.includes('navigationItem('));
     assert.ok(!source.includes('TabsController'));
